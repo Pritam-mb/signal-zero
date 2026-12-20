@@ -7,6 +7,7 @@ import type {
   SummaryRow,
   TrainId,
 } from '../types';
+import { Divider } from './TimelinePanel';
 import { JunctionDiagram } from './JunctionDiagram';
 
 interface Props {
@@ -37,40 +38,84 @@ function finalSnapshotOf(run: AgentRunResult): CoreSnapshot {
   return (last?.snapshot ?? (run.final_state as unknown)) as CoreSnapshot;
 }
 
-interface MiniBarChartProps {
-  title: string;
-  subtitle: string;
-  rows: { label: string; value: number; display: string; color: string }[];
-  maxVal?: number;
+const columns = [
+  ['success_rate','Success'], ['avg_priority_delay','Priority delay'], ['total_retries_unchanged_state','Retries'],
+  ['avg_decisions','Decisions'], ['total_tokens','Tokens'], ['total_cost_usd','Cost'], ['avg_wall_time_ms','Wall time'],
+] as const;
+type Metric = typeof columns[number][0];
+function formatted(key: Metric, n: number | null) {
+  if (n === null) return '—';
+  if (key === 'success_rate') return Math.round(n*100)+'%';
+  if (key === 'total_cost_usd') return <><small>$</small>{n.toFixed(6)}</>;
+  if (key === 'avg_wall_time_ms') return <>{n.toFixed(1)} <small>ms</small></>;
+  return n.toLocaleString();
 }
 
-const MiniBarChart: React.FC<MiniBarChartProps> = ({ title, subtitle, rows, maxVal }) => {
-  const max = maxVal ?? Math.max(...rows.map((r) => r.value), 0.0001);
-  return (
-    <div className="chart-card">
-      <div className="chart-title">{title}</div>
-      <div className="chart-sub">{subtitle}</div>
-      <div className="chart-rows">
-        {rows.map((r) => {
-          const pct = Math.max(0, Math.min(100, (r.value / max) * 100));
-          return (
-            <div key={r.label} className="chart-row">
-              <div className="chart-row-head">
-                <span>{r.label}</span>
-                <span className="chart-row-val">{r.display}</span>
-              </div>
-              <svg className="ledger-bar" viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden="true">
-                <rect width="100" height="4" fill="#202d40"/><rect width={pct} height="4" fill={r.color}/>
-              </svg>
-            </div>
-          );
-        })}
-      </div>
+function Ledger({ experiment, inspect, hover, setHover }: {
+  experiment: ExperimentResult; inspect: (r: AgentRunResult) => void;
+  hover: string | null; setHover: (label: string | null) => void;
+}) {
+  const rows = Object.values(experiment.summary);
+  const [sort,setSort] = useState<Metric | 'label' | null>(null);
+  const [desc,setDesc] = useState(false);
+  const [hidden,setHidden] = useState<Metric[]>([]);
+  const [open,setOpen] = useState<string | null>(null);
+  const selected = rows.find(r => r.label === open);
+  const [width,setWidth] = useState(70);
+  const ordered = [...rows].sort((a,b) => {
+    if (!sort) return 0;
+    const x=a[sort], y=b[sort];
+    if(x === null || y === null) return x === y ? 0 : x === null ? 1 : -1;
+    return (typeof x === 'string' ? x.localeCompare(String(y)) : x - Number(y))*(desc ? -1 : 1);
+  });
+  function order(key: Metric | 'label') {setDesc(sort===key ? !desc : false);setSort(key);}
+  const runs = rows.reduce((n,r)=>n+r.runs,0);
+  const allRuns = [...experiment.baseline_runs,...experiment.cycle_aware_runs,experiment.control_run,experiment.rule_run];
+  function footer(key: Metric) {
+    if(key==='avg_priority_delay') {
+      const delays=allRuns.map(r=>r.priority_delay).filter((v):v is number=>v!==null);
+      return delays.length ? delays.reduce((a,b)=>a+b,0)/delays.length : null;
+    }
+    const sum=rows.reduce((n,r)=>n+(r[key]??0)*(key.startsWith('avg_') || key==='success_rate' ? r.runs : 1),0);
+    return key.startsWith('total_') ? sum : runs ? sum/runs : null;
+  }
+  const visible=columns.filter(([k])=>!hidden.includes(k));
+  const links=(r: SummaryRow)=>({onMouseEnter:()=>setHover(r.label),onMouseLeave:()=>setHover(null),onFocus:()=>setHover(r.label),onBlur:()=>setHover(null),className:hover && hover!==r.label?'dim':''});
+  const variantRuns=selected===rows[0]?experiment.baseline_runs:selected===rows[1]?experiment.cycle_aware_runs:selected===rows[2]?[experiment.control_run]:[];
+  return <>
+    <div className="chart-grid">{(['success_rate','avg_cost_usd','avg_wall_time_ms'] as const).map((metric,i)=>{
+      const max=metric==='success_rate'?1:Math.max(...rows.map(r=>r[metric]),.000001);
+      return <section className="chart-card" key={metric}><h3>{['Success rate','Cost per run','Wall time per run'][i]}</h3>
+        {ordered.map(r=>{
+          const index=rows.indexOf(r), w=r[metric]/max*132;
+          return <button {...links(r)} key={r.label} onClick={()=>setOpen(r.label)}><svg viewBox="0 0 300 26" role="img" aria-label={r.label+' '+r[metric]}>
+            <text x="0" y="17">{['Baseline','Cycle-aware','Control','Simple rule'][index]}</text>
+            <path d="M82 3v20" stroke="var(--line)"/>
+            <rect x="83" y="10" height="6" width={w} fill={index>1?'none':index===1?'var(--text)':'var(--muted)'} stroke="var(--secondary)" strokeDasharray={index===3?'2 2':undefined}/>
+            {metric==='success_rate' && index===0 && <rect x={83+w} y="11" height="4" width={132-w} fill="var(--red)"/>}
+            <text x={metric==='success_rate' && index===0?220:88+w} y="17">{metric==='success_rate'?Math.round(r[metric]*100)+'%':metric==='avg_cost_usd'?'$'+r[metric].toFixed(6):r[metric].toFixed(0)+' ms'}</text>
+          </svg></button>;
+        })}</section>;
+    })}</div>
+    <div className="panel-header"><h3>Variant ledger</h3><details className="columns"><summary>Columns</summary><div>{columns.map(([k,label])=><label key={k}><input type="checkbox" checked={!hidden.includes(k)} onChange={()=>setHidden(hidden.includes(k)?hidden.filter(v=>v!==k):[...hidden,k])}/>{label}</label>)}</div></details></div>
+    <div className={selected?'split':'ledger-alone'} style={{'--split':width+'%'} as React.CSSProperties}>
+    <div className="table-scroll"><table><thead><tr>{([['label','Variant'],...visible] as const).map(([k,name])=><th key={k} aria-sort={sort===k?(desc?'descending':'ascending'):'none'}><button onClick={()=>order(k)}>{name} {sort===k?(desc?'↓':'↑'):'↕'}</button></th>)}</tr></thead>
+      <tbody>{ordered.map(r=><tr key={r.label} {...links(r)} tabIndex={0} onClick={()=>setOpen(r.label)} onKeyDown={e=>{if(e.key==='Enter')setOpen(r.label)}}>
+        <td>{r.label.split(' (')[0]}</td>{visible.map(([k])=>{
+          const nums=rows.map(row=>row[k]).filter((n):n is number=>n!==null), max=Math.max(...nums), min=Math.min(...nums);
+          return <td key={k}><span className={min!==max && (r[k]===min || r[k]===max)?'extreme':''}>{k==='success_rate'?`${r.successes}/${r.runs} · `:''}{formatted(k,r[k])}</span>
+          {['total_tokens','total_cost_usd','avg_wall_time_ms'].includes(k) && <svg className="spark" viewBox="0 0 100 4" preserveAspectRatio="none"><rect width={max?(r[k]??0)/max*100:0} height="4" fill="currentColor"/></svg>}</td>;
+        })}</tr>)}</tbody><tfoot><tr><td>All {runs} runs</td>{visible.map(([k])=><td key={k}>{formatted(k,footer(k))}</td>)}</tr></tfoot></table></div>
+      {selected && <><Divider value={width} change={setWidth}/><aside className="drawer"><header><h3>{selected.label}</h3><button onClick={()=>setOpen(null)}>Close</button></header>
+        <p>{selected.successes}/{selected.runs} cleared · {selected.total_tokens.toLocaleString()} tok</p>
+        {variantRuns.map(r=><button className="run-link" key={r.run_id} onClick={()=>inspect(r)}>Run {r.run_index} · {r.trains_completed}/3 crossed ↗</button>)}
+        {!variantRuns.length && <p>{experiment.rule_run.crossing_sequence.join(' → ')}</p>}
+      </aside></>}
     </div>
-  );
-};
+  </>;
+}
 
-function OutputStrip({ experiment }: { experiment: ExperimentResult }) {
+function OutputStrip({ experiment,hover,setHover }: { experiment: ExperimentResult; hover:string|null; setHover:(id:string|null)=>void }) {
   const runs = [...experiment.baseline_runs, ...experiment.cycle_aware_runs];
   const samples = runs.map(run => {
     const calls = run.trace.spans.filter(s => s.op === 'gen_ai.chat');
@@ -81,15 +126,16 @@ function OutputStrip({ experiment }: { experiment: ExperimentResult }) {
   const y = (value: number) => 104 - 64 * value / scale;
   const width = runs.length * 80 + 20;
   return <section className="chart-card token-strip"><h3>Peak output per model call</h3>
-    <p>Dashed line at the 2,048-token limit. A cross marks a length truncation. A dash indicates missing usage.</p>
+    <p>Dashed line at the 2,048-token limit. A red cap marks a length truncation. A dash indicates missing usage.</p>
     <div className="timetable-scroll"><svg viewBox={`0 0 ${width} 132`} role="img" aria-label="Peak reported output tokens by run">
-      <line x1="0" x2={width} y1={y(2048)} y2={y(2048)} stroke="#ef4444" strokeDasharray="4 5"/>
+      <line x1="0" x2={width} y1={y(2048)} y2={y(2048)} stroke="var(--red)" strokeDasharray="4 5"/>
       {samples.map((sample,i) => {
         const x = 48 + 80 * i;
         const top = y(sample.peak ?? 0);
-        return <g key={runs[i].run_id}>
-          <path d={`M${x} 104V${top}`} stroke={i < experiment.baseline_runs.length ? '#f59e0b' : '#10b981'} strokeWidth="8"/>
-          {sample.length && <path d={`M${x-5} ${top-5}l10 10m-10 0 10-10`} stroke="#ef4444" strokeWidth="3"/>}
+        const label=i<experiment.baseline_runs.length?experiment.summary.baseline.label:experiment.summary.cycle_aware.label;
+        return <g key={runs[i].run_id} tabIndex={0} className={hover && hover!==label?'dim':''} onFocus={()=>setHover(label)} onBlur={()=>setHover(null)} onMouseEnter={()=>setHover(label)} onMouseLeave={()=>setHover(null)}>
+          <path d={`M${x} 104V${top}`} stroke={i < experiment.baseline_runs.length ? 'var(--muted)' : 'var(--text)'} strokeWidth="8"/>
+          {sample.length && <path d={`M${x-4} ${top}h8`} stroke="var(--red)" strokeWidth="3"/>}
           <text x={x} y={top-10}>{sample.peak ?? '—'}</text>
           <text x={x} y="124">{i < experiment.baseline_runs.length ? 'Base' : 'Aware'} {runs[i].run_index}</text>
         </g>;
@@ -174,12 +220,12 @@ const RunColumn: React.FC<RunColumnProps> = ({ run, title, accent, onInspectTrac
               <div className="timeline-item-msg">
                 No tool calls emitted.
                 {truncated && (
-                  <span style={{ color: '#fca5a5', marginLeft: 6 }}>
+                  <span style={{ color: 'var(--red)', marginLeft: 6 }}>
                     [TRUNCATED: finish_reason=length]
                   </span>
                 )}
                 {run.error && (
-                  <span style={{ color: '#fca5a5', marginLeft: 6 }}>[{run.error.slice(0, 70)}]</span>
+                  <span style={{ color: 'var(--red)', marginLeft: 6 }}>[{run.error.slice(0, 70)}]</span>
                 )}
               </div>
             </div>
@@ -210,14 +256,14 @@ const RunColumn: React.FC<RunColumnProps> = ({ run, title, accent, onInspectTrac
           ))}
           {truncated && run.tool_history.length > 0 && (
             <div className="timeline-item blocked">
-              <div className="timeline-item-msg" style={{ color: '#fca5a5' }}>
-                Next model turn hit <strong>finish_reason: "length"</strong> before emitting a yield.
+              <div className="timeline-item-msg" style={{ color: 'var(--red)' }}>
+                Next model turn hit <strong>finish_reason: "length"</strong> on the recorded run.
               </div>
             </div>
           )}
           {run.error && run.tool_history.length > 0 && (
             <div className="timeline-item blocked">
-              <div className="timeline-item-msg" style={{ color: '#fca5a5' }}>
+              <div className="timeline-item-msg" style={{ color: 'var(--red)' }}>
                 Model error: {run.error.slice(0, 120)}
               </div>
             </div>
@@ -258,15 +304,7 @@ export const ComparisonPanel: React.FC<Props> = ({
     return { b, a, bTrunc, aTrunc, bErr, aErr, costDeltaPct, wallDeltaPct };
   }, [experiment]);
 
-  const rows: SummaryRow[] = experiment
-    ? [
-        experiment.summary.baseline,
-        experiment.summary.cycle_aware,
-        experiment.summary.control,
-        experiment.summary.rule,
-      ]
-    : [];
-
+  const [hover,setHover]=useState<string|null>(null);
   const selectedBase = experiment?.baseline_runs[baseIdx] ?? experiment?.baseline_runs[0] ?? null;
   const selectedAware =
     experiment?.cycle_aware_runs[awareIdx] ?? experiment?.cycle_aware_runs[0] ?? null;
@@ -277,7 +315,7 @@ export const ComparisonPanel: React.FC<Props> = ({
       <div className="panel">
         <div className="panel-header">
           <h3 className="panel-title">
-            Experiment Comparison (5× Baseline vs 5× Cycle-Aware vs Control vs Rule)
+            Experiment comparison
           </h3>
           <button
             className="btn btn-primary"
@@ -299,7 +337,7 @@ export const ComparisonPanel: React.FC<Props> = ({
               <div key={experiment?.created_at_epoch_ms} className="kpi-grid">
                 <div className="kpi-card">
                   <div className="kpi-label">Success Lift</div>
-                  <div className="kpi-value" style={{ color: '#10b981' }}>
+                  <div className="kpi-value" style={{ color: 'var(--green)' }}>
                     {Math.round(insights.b.success_rate * 100)}% →{' '}
                     {Math.round(insights.a.success_rate * 100)}%
                   </div>
@@ -312,7 +350,7 @@ export const ComparisonPanel: React.FC<Props> = ({
                   <div className="kpi-label">Length Truncations</div>
                   <div
                     className="kpi-value"
-                    style={{ color: insights.aTrunc < insights.bTrunc ? '#10b981' : '#f59e0b' }}
+                    style={{ color: insights.aTrunc < insights.bTrunc ? 'var(--green)' : 'var(--amber)' }}
                   >
                     {insights.bTrunc} → {insights.aTrunc}
                   </div>
@@ -327,7 +365,7 @@ export const ComparisonPanel: React.FC<Props> = ({
                   <div className="kpi-label">Cost Delta</div>
                   <div
                     className="kpi-value"
-                    style={{ color: insights.costDeltaPct <= 0 ? '#10b981' : '#f59e0b' }}
+                    style={{ color: insights.costDeltaPct <= 0 ? 'var(--green)' : 'var(--amber)' }}
                   >
                     {insights.costDeltaPct > 0 ? '+' : ''}
                     {insights.costDeltaPct}% <small aria-hidden="true">{insights.costDeltaPct < 0 ? '↘' : insights.costDeltaPct > 0 ? '↗' : '→'}</small>
@@ -341,7 +379,7 @@ export const ComparisonPanel: React.FC<Props> = ({
                   <div className="kpi-label">Latency Delta</div>
                   <div
                     className="kpi-value"
-                    style={{ color: insights.wallDeltaPct <= 0 ? '#10b981' : '#f59e0b' }}
+                    style={{ color: insights.wallDeltaPct <= 0 ? 'var(--green)' : 'var(--amber)' }}
                   >
                     {insights.wallDeltaPct > 0 ? '+' : ''}
                     {insights.wallDeltaPct}% <small aria-hidden="true">{insights.wallDeltaPct < 0 ? '↘' : insights.wallDeltaPct > 0 ? '↗' : '→'}</small>
@@ -353,101 +391,7 @@ export const ComparisonPanel: React.FC<Props> = ({
                 </div>
               </div>
 
-              {/* Clean SVG Bar Charts */}
-              <div className="chart-grid">
-                <MiniBarChart
-                  title="Success Rate"
-                  subtitle="Junctions cleared (all 3 trains crossed)"
-                  maxVal={1}
-                  rows={[
-                    {
-                      label: 'Baseline',
-                      value: experiment.summary.baseline.success_rate,
-                      display: `${experiment.summary.baseline.successes}/${experiment.summary.baseline.runs} (${Math.round(experiment.summary.baseline.success_rate * 100)}%)`,
-                      color: '#ef4444',
-                    },
-                    {
-                      label: 'Cycle-Aware',
-                      value: experiment.summary.cycle_aware.success_rate,
-                      display: `${experiment.summary.cycle_aware.successes}/${experiment.summary.cycle_aware.runs} (${Math.round(experiment.summary.cycle_aware.success_rate * 100)}%)`,
-                      color: '#10b981',
-                    },
-                    {
-                      label: 'Control',
-                      value: experiment.summary.control.success_rate,
-                      display: `${experiment.summary.control.successes}/${experiment.summary.control.runs} (${Math.round(experiment.summary.control.success_rate * 100)}%)`,
-                      color: '#38bdf8',
-                    },
-                    {
-                      label: 'Simple Rule',
-                      value: experiment.summary.rule.success_rate,
-                      display: `${experiment.summary.rule.successes}/${experiment.summary.rule.runs} (${Math.round(experiment.summary.rule.success_rate * 100)}%)`,
-                      color: '#fbbf24',
-                    },
-                  ]}
-                />
-                <MiniBarChart
-                  title="Average Cost per Run"
-                  subtitle="Estimated USD from real token usage"
-                  rows={[
-                    {
-                      label: 'Baseline',
-                      value: experiment.summary.baseline.avg_cost_usd,
-                      display: `$${experiment.summary.baseline.avg_cost_usd.toFixed(6)}`,
-                      color: '#ef4444',
-                    },
-                    {
-                      label: 'Cycle-Aware',
-                      value: experiment.summary.cycle_aware.avg_cost_usd,
-                      display: `$${experiment.summary.cycle_aware.avg_cost_usd.toFixed(6)}`,
-                      color: '#10b981',
-                    },
-                    {
-                      label: 'Control',
-                      value: experiment.summary.control.avg_cost_usd,
-                      display: `$${experiment.summary.control.avg_cost_usd.toFixed(6)}`,
-                      color: '#38bdf8',
-                    },
-                    {
-                      label: 'Simple Rule',
-                      value: experiment.summary.rule.avg_cost_usd,
-                      display: '$0.000000',
-                      color: '#fbbf24',
-                    },
-                  ]}
-                />
-                <MiniBarChart
-                  title="Average Wall Time"
-                  subtitle="End-to-end decision latency"
-                  rows={[
-                    {
-                      label: 'Baseline',
-                      value: experiment.summary.baseline.avg_wall_time_ms,
-                      display: `${(experiment.summary.baseline.avg_wall_time_ms / 1000).toFixed(2)}s`,
-                      color: '#ef4444',
-                    },
-                    {
-                      label: 'Cycle-Aware',
-                      value: experiment.summary.cycle_aware.avg_wall_time_ms,
-                      display: `${(experiment.summary.cycle_aware.avg_wall_time_ms / 1000).toFixed(2)}s`,
-                      color: '#10b981',
-                    },
-                    {
-                      label: 'Control',
-                      value: experiment.summary.control.avg_wall_time_ms,
-                      display: `${(experiment.summary.control.avg_wall_time_ms / 1000).toFixed(2)}s`,
-                      color: '#38bdf8',
-                    },
-                    {
-                      label: 'Simple Rule',
-                      value: experiment.summary.rule.avg_wall_time_ms,
-                      display: `${experiment.summary.rule.avg_wall_time_ms.toFixed(1)}ms`,
-                      color: '#fbbf24',
-                    },
-                  ]}
-                />
-              </div>
-
+              <Ledger experiment={experiment} inspect={onInspectTrace} hover={hover} setHover={setHover}/>
               <div className="callout" style={{ marginBottom: 14 }}>
                 Model: <code>{experiment.model}</code> ({experiment.provider}) · Priority:{' '}
                 <strong>{experiment.priority_train}</strong> · Limit:{' '}
@@ -455,51 +399,7 @@ export const ComparisonPanel: React.FC<Props> = ({
                 first, then priority delay, then estimated model cost.
               </div>
 
-              <div style={{ overflowX: 'auto' }}>
-                <table className="metrics-table">
-                  <thead>
-                    <tr>
-                      <th>Variant</th>
-                      <th className="num">Successes</th>
-                      <th className="num">Avg Priority Delay</th>
-                      <th className="num">Retries Unchanged</th>
-                      <th className="num">Avg Decisions</th>
-                      <th className="num">Total Tokens</th>
-                      <th className="num">Est. Cost (USD)</th>
-                      <th className="num">Avg Wall Time</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {rows.map((row) => (
-                      <tr key={row.label}>
-                        <td>
-                          <strong>{row.label}</strong>
-                        </td>
-                        <td className="num">
-                          {row.successes}/{row.runs} ({Math.round(row.success_rate * 100)}%)
-                        </td>
-                        <td className="num">
-                          {row.avg_priority_delay !== null ? row.avg_priority_delay : '—'}
-                        </td>
-                        <td
-                          className="num"
-                          style={{
-                            color: row.total_retries_unchanged_state > 0 ? '#fca5a5' : '#6ee7b7',
-                          }}
-                        >
-                          {row.total_retries_unchanged_state}
-                        </td>
-                        <td className="num">{row.avg_decisions}</td>
-                        <td className="num">{row.total_tokens.toLocaleString()}</td>
-                        <td className="num">${row.total_cost_usd.toFixed(6)}</td>
-                        <td className="num">{(row.avg_wall_time_ms / 1000).toFixed(2)}s</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-
-              <OutputStrip experiment={experiment} />
+              <OutputStrip experiment={experiment} hover={hover} setHover={setHover}/>
               {/* Side-by-Side Comparison Replay */}
               <div style={{ marginTop: 20 }}>
                 <div className="control-bar" style={{ justifyContent: 'space-between' }}>
@@ -564,7 +464,7 @@ export const ComparisonPanel: React.FC<Props> = ({
         <div className="panel">
           <div className="panel-header">
             <h3 className="panel-title">Local 90-Schedule Simulator Check</h3>
-            <span className="pill violet">Deterministic Verification</span>
+            <span className="pill">Deterministic Verification</span>
           </div>
           <div className="panel-body">
             <div key={experiment?.created_at_epoch_ms} className="kpi-grid" style={{ marginBottom: 10 }}>
@@ -575,21 +475,21 @@ export const ComparisonPanel: React.FC<Props> = ({
               </div>
               <div className="kpi-card">
                 <div className="kpi-label">Produced a Cycle</div>
-                <div className="kpi-value" style={{ color: '#ef4444' }}>
+                <div className="kpi-value" style={{ color: 'var(--red)' }}>
                   {enumCheck.cyclic_cases}
                 </div>
                 <div className="kpi-sub">Deadlocked after 6 turns + scan</div>
               </div>
               <div className="kpi-card">
                 <div className="kpi-label">Cleared Naturally</div>
-                <div className="kpi-value" style={{ color: '#10b981' }}>
+                <div className="kpi-value" style={{ color: 'var(--green)' }}>
                   {enumCheck.cleared_without_yield}
                 </div>
                 <div className="kpi-sub">Zero yields required</div>
               </div>
               <div className="kpi-card">
                 <div className="kpi-label">Cleared by Yield+Pause</div>
-                <div className="kpi-value" style={{ color: '#38bdf8' }}>
+                <div className="kpi-value" style={{ color: 'var(--text)' }}>
                   {enumCheck.cyclic_cleared_by_yielding_any_train}/{enumCheck.cyclic_cases}
                 </div>
                 <div className="kpi-sub">Any single train yielding clears cycle</div>
