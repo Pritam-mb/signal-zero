@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/api.ts","./src/instrument.ts","./src/main.tsx","./src/types.ts","./src/vite-env.d.ts","./src/components/comparisonpanel.tsx","./src/components/junctiondiagram.tsx","./src/components/timelinepanel.tsx","./src/components/tooldiffview.tsx","./src/components/tracewaterfall.tsx"],"version":"5.9.3"}
