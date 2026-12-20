@@ -48,7 +48,7 @@ const SECTION_GEOM: Record<
     midX: (V_LEFT.x + V_RIGHT.x) / 2,
     midY: V_LEFT.y,
     labelX: 320,
-    labelY: 348,
+    labelY: 337,
   },
   C: {
     x1: V_RIGHT.x,
@@ -94,25 +94,25 @@ function isRecommendedYield(snapshot: CoreSnapshot, tid: TrainId, priorityTrain:
 }
 
 function sectionColor(state: 'free' | 'tentative' | 'occupied'): string {
-  if (state === 'occupied') return '#10b981';
-  if (state === 'tentative') return '#f59e0b';
-  return '#3b4a5e';
+  if (state === 'occupied') return 'var(--green)';
+  if (state === 'tentative') return 'var(--amber)';
+  return 'var(--muted)';
 }
 
 function trainBadgeColor(status: string): string {
   switch (status) {
     case 'blocked':
-      return '#ef4444';
+      return 'var(--red)';
     case 'crossing':
-      return '#10b981';
+      return 'var(--green)';
     case 'completed':
-      return '#10b981';
+      return 'var(--green)';
     case 'paused':
-      return '#a78bfa';
+      return 'var(--paused)';
     case 'holding':
-      return '#f59e0b';
+      return 'var(--amber)';
     default:
-      return '#3b4a5e';
+      return 'var(--muted)';
   }
 }
 
@@ -134,8 +134,8 @@ function renderSleepers(x1: number, y1: number, x2: number, y2: number, count = 
         y1={cy - ny}
         x2={cx + nx}
         y2={cy + ny}
-        stroke="#273449"
-        strokeWidth="2.5"
+        stroke="var(--strong)"
+        strokeWidth="1"
         strokeLinecap="round"
       />
     );
@@ -192,358 +192,37 @@ export const JunctionDiagram: React.FC<Props> = ({
       <div className={`junction-svg-wrap ${allDone ? 'cleared' : snapshot.deadlocked ? 'locked' : ''}`}>
         <div className="plate-caption"><span>Interlocking plan</span><span>Sections A—C</span></div>
         <svg viewBox="0 26 640 410" width="100%" role="img" aria-label="Triangle railway junction A, B, C">
-          <defs>
-            <marker
-              id={marker}
-              markerWidth="5"
-              markerHeight="5"
-              viewBox="0 0 8 8" refX="6"
-              refY="4"
-              orient="auto"
-            >
-              <path d="M0,1 L7,4 L0,7 Z" fill="#ef4444" />
-            </marker>
-            <filter id={marker + "-glow"} x="-30%" y="-30%" width="160%" height="160%">
-              <feGaussianBlur stdDeviation="2.5" result="blur" />
-              <feMerge>
-                <feMergeNode in="blur" />
-                <feMergeNode in="SourceGraphic" />
-              </feMerge>
-            </filter>
-          </defs>
-
-          {/* Subtle center deadlock indicator */}
-          {snapshot.deadlocked && (
-            <g>
-              <polygon
-                points={`${V_TOP.x},${V_TOP.y + 44} ${V_LEFT.x + 42},${V_LEFT.y - 22} ${V_RIGHT.x - 42},${V_RIGHT.y - 22}`}
-                fill="rgba(239, 68, 68, 0.09)"
-                stroke="rgba(239, 68, 68, 0.36)"
-                strokeWidth="1.5"
-                strokeDasharray="5 4"
-              />
-              <text
-                x="320"
-                y="224"
-                textAnchor="middle"
-                fill="#fca5a5"
-                fontSize="11.5"
-                fontFamily="JetBrains Mono, monospace"
-                fontWeight="700"
-                letterSpacing="0.06em"
-              >
-                DEADLOCK CYCLE
-              </text>
-              <text
-                x="320"
-                y="241"
-                textAnchor="middle"
-                fill="#f87171"
-                fontSize="10"
-                fontFamily="JetBrains Mono, monospace"
-              >
-                T1 → T2 → T3 → T1
-              </text>
-            </g>
-          )}
-
-          {allDone && (
-            <g>
-              <polygon
-                points={`${V_TOP.x},${V_TOP.y + 44} ${V_LEFT.x + 42},${V_LEFT.y - 22} ${V_RIGHT.x - 42},${V_RIGHT.y - 22}`}
-                fill="rgba(16, 185, 129, 0.09)"
-                stroke="rgba(16, 185, 129, 0.4)"
-                strokeWidth="1.5"
-              />
-              <text
-                x="320"
-                y="222"
-                textAnchor="middle"
-                fill="#6ee7b7"
-                fontSize="13"
-                fontFamily="JetBrains Mono, monospace"
-                fontWeight="700"
-                letterSpacing="0.05em"
-              >
-                JUNCTION CLEARED
-              </text>
-              <text
-                x="320"
-                y="242"
-                textAnchor="middle"
-                fill="#a7f3d0"
-                fontSize="11.5"
-                fontFamily="JetBrains Mono, monospace"
-              >
-                {snapshot.crossing_sequence.join(' → ')}
-              </text>
-            </g>
-          )}
-
-          {/* Approach feeder tracks from parked trains to first section */}
-          {trainIds.map((tid) => {
-            const p = TRAIN_POS[tid];
-            const tr = snapshot.trains[tid];
-            const stroke = tr.completed
-              ? '#1c2a3c'
-              : tr.paused
-                ? '#7c3aed'
-                : tr.status === 'blocked'
-                  ? '#991b1b'
-                  : '#3b4a5e';
-            return (
-              <line
-                key={`feeder-${tid}`}
-                x1={p.x}
-                y1={p.y}
-                x2={p.entryX}
-                y2={p.entryY}
-                stroke={stroke}
-                strokeWidth="3"
-                strokeDasharray={tr.paused ? '5 5' : undefined}
-              />
-            );
+          <defs><marker id={marker} markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M1 1l5 2.5L1 6" fill="none" stroke="var(--red)"/></marker></defs>
+          <path d="M24 48h16m-8-8v16M600 48h16m-8-8v16M24 415h16m-8-8v16M600 415h16m-8-8v16" stroke="var(--strong)"/>
+          {trainIds.map(id=>{const p=TRAIN_POS[id];return <line key={id} x1={p.x} y1={p.y} x2={p.entryX} y2={p.entryY} stroke="var(--muted)" strokeWidth="1"/>})}
+          {sectionIds.map(id=>{
+            const g=SECTION_GEOM[id],sec=snapshot.sections[id],color=sectionColor(sec.state);
+            const angle=Math.atan2(g.y2-g.y1,g.x2-g.x1)*180/Math.PI, length=Math.hypot(g.x2-g.x1,g.y2-g.y1);
+            return <g key={id}>{renderSleepers(g.x1,g.y1,g.x2,g.y2,28)}
+              <g transform={`translate(${g.x1},${g.y1}) rotate(${angle})`} stroke={color} strokeWidth="1.5"><path d={`M0 -3H${length} M0 3H${length}`}/></g>
+              <rect x={g.x1-4} y={g.y1-4} width="8" height="8" fill="var(--panel)" stroke="var(--secondary)"/>
+              <g transform={`translate(${g.labelX},${g.labelY})`}><rect x="-10" y="-13" width="20" height="20" fill="var(--panel)" stroke={color}/><text y="2">{id}</text><text className="draft-note" y="23">{sec.holder??'FREE'} {sec.holder && sec.state.toUpperCase()}</text></g>
+            </g>;
           })}
-
-          {/* Track sleepers under sections A, B, C */}
-          {sectionIds.map((sid) => {
-            const g = SECTION_GEOM[sid];
-            return <g key={`slp-${sid}`}>{renderSleepers(g.x1, g.y1, g.x2, g.y2, 28)}</g>;
-          })}
-
-          {/* Triangle Track Sections A, B, C */}
-          {sectionIds.map((sid) => {
-            const g = SECTION_GEOM[sid];
-            const sec = snapshot.sections[sid];
-            const col = sectionColor(sec.state);
-            return (
-              <g key={sid}>
-                {/* Outer rail glow */}
-                <line
-                  x1={g.x1}
-                  y1={g.y1}
-                  x2={g.x2}
-                  y2={g.y2}
-                  stroke={col}
-                  strokeWidth={sec.state === 'free' ? 10 : 16}
-                  strokeLinecap="round"
-                  opacity={sec.state === 'free' ? 0.25 : 0.22}
-                />
-                {/* Main rail */}
-                <line
-                  x1={g.x1}
-                  y1={g.y1}
-                  x2={g.x2}
-                  y2={g.y2}
-                  stroke={col}
-                  strokeWidth="8"
-                  strokeLinecap="round"
-                />
-                {/* Crisp inner track highlight */}
-                <line
-                  x1={g.x1}
-                  y1={g.y1}
-                  x2={g.x2}
-                  y2={g.y2}
-                  stroke="#111722"
-                  strokeWidth="4"
-                  opacity="0.96"
-                  strokeLinecap="round"
-                />
-                {/* Section badge */}
-                <rect
-                  x={g.labelX - 32}
-                  y={g.labelY - 15}
-                  width="64"
-                  height="30"
-                  rx="7"
-                  fill="#0b111b"
-                  stroke={col}
-                  strokeWidth="1.6"
-                />
-                <text
-                  x={g.labelX}
-                  y={g.labelY}
-                  textAnchor="middle"
-                  fill="#f8fafc"
-                  fontSize="11.5"
-                  fontWeight="700"
-                  fontFamily="JetBrains Mono, monospace"
-                >
-                  {sid}
-                </text>
-                <text
-                  x={g.labelX}
-                  y={g.labelY + 10.5}
-                  textAnchor="middle"
-                  fill={sec.holder ? col : '#64748b'}
-                  fontSize="8.2"
-                  fontWeight="600"
-                  fontFamily="JetBrains Mono, monospace"
-                >
-                  {sec.holder ? `${sec.holder} ${sec.state === 'occupied' ? 'OCC' : 'RES'}` : 'FREE'}
-                </text>
+          {[...blockedEdges,...retiring.filter(e=>!blockedEdges.some(b=>b.tid===e.tid))].map(e=><g key={e.tid} className={retiring.includes(e)?'retract-request':''}>
+            <path d={e.path} className="blocked-edge-anim" fill="none" stroke="var(--red)" strokeWidth="1.5" markerEnd={`url(#${marker})`}/>
+            <text x={e.lx} y={e.ly} className="request-label">REQ {e.toSec}</text></g>)}
+          <text x="320" y="217" className={snapshot.deadlocked?'aspect-red':allDone?'aspect-green':''}>{snapshot.deadlocked?'DEADLOCK CYCLE':allDone?'JUNCTION CLEARED':'SCAN ACTIVE'}</text>
+          <text x="320" y="236" className="draft-note">{snapshot.deadlocked?'T1 → T2 → T3 → T1':snapshot.crossing_sequence.join(' → ')}</text>
+          {trainIds.map(id=>{
+            const tr=snapshot.trains[id],p=TRAIN_POS[id],col=trainBadgeColor(tr.status);
+            const first=SECTION_GEOM[tr.route[0]],next=SECTION_GEOM[tr.route[1]];
+            const d=`M${p.x} ${p.y} L${first.midX} ${first.midY} L${first.x2} ${first.y2} L${next.midX} ${next.midY}`;
+            return <g key={id}>
+              {tr.status==='crossing' && <><path className="crossing-wake" d={d} pathLength="1"/><rect x="-5" y="-2" width="10" height="4" className="crossing-light" style={{offsetPath:`path("${d}")`}}/></>}
+              <g transform={`translate(${p.x},${p.y})`}>
+                <rect x="-53" y="-19" width="106" height="38" fill="var(--raised)" stroke="var(--strong)"/>
+                <rect x="-44" y="-9" width="7" height="7" fill={col}/>
+                <text x="-18" y="-2">{id}</text><text x="26" y="-2" className="draft-note">{tr.route.join('→')}</text>
+                <text y="12" className="draft-note">{tr.status.toUpperCase()} {tr.crossing_order?'#'+tr.crossing_order:''}</text>
+                {id===priorityTrain && <text y="-25" className="express-text">EXPRESS</text>}
               </g>
-            );
-          })}
-
-          {trainIds.filter(id => snapshot.trains[id].status === 'crossing').map(id => {
-            const route = snapshot.trains[id].route;
-            const first = SECTION_GEOM[route[0]];
-            const next = SECTION_GEOM[route[1]];
-            const origin = TRAIN_POS[id];
-            const d = `M${origin.x} ${origin.y} L${first.midX} ${first.midY} L${first.x2} ${first.y2} L${next.midX} ${next.midY}`;
-            return <g key={id}><path className="crossing-wake" d={d} pathLength="1" />
-              <circle className="crossing-light" r="5" style={{ offsetPath: `path("${d}")` }} /></g>;
-          })}
-
-          {/* Corner junction switch nodes with pulsing red signal when deadlocked */}
-          {[V_TOP, V_LEFT, V_RIGHT].map((v, i) => (
-            <g key={`v-${i}`}>
-              {snapshot.deadlocked && (
-                <circle
-                  cx={v.x}
-                  cy={v.y}
-                  r="11"
-                  fill="none"
-                  stroke="#ef4444"
-                  strokeWidth="2"
-                  className="signal-pulse" style={{ animationDelay: `${-i * 0.42}s` }}
-                />
-              )}
-              <circle
-                cx={v.x}
-                cy={v.y}
-                r="8"
-                fill="#0b111b"
-                stroke={snapshot.deadlocked ? '#ef4444' : allDone ? '#10b981' : '#64748b'}
-                strokeWidth="2.5"
-              />
-              <circle
-                cx={v.x}
-                cy={v.y}
-                r="2.5"
-                fill={snapshot.deadlocked ? '#ef4444' : allDone ? '#10b981' : '#94a3b8'}
-              />
-            </g>
-          ))}
-
-          {/* Red blocked request arrows inside the triangle */}
-          {[...blockedEdges, ...retiring.filter(old => !blockedEdges.some(e => e.tid === old.tid))].map((edge) => (
-            <g key={`blk-${edge.tid}`} className={retiring.includes(edge) ? "retract-request" : undefined}>
-              <path
-                d={edge.path}
-                fill="none"
-                stroke="#ef4444"
-                strokeWidth="3"
-                filter={`url(#${marker}-glow)`}
-                className="blocked-edge-anim"
-                markerEnd={`url(#${marker})`}
-              />
-              <rect
-                x={edge.lx - 26}
-                y={edge.ly - 8}
-                width="52"
-                height="15"
-                rx="4"
-                fill="#240b10"
-                stroke="rgba(239,68,68,0.65)"
-                strokeWidth="1"
-              />
-              <text
-                x={edge.lx}
-                y={edge.ly + 2.5}
-                textAnchor="middle"
-                fill="#fecaca"
-                fontSize="8"
-                fontWeight="700"
-                fontFamily="JetBrains Mono, monospace"
-              >
-                REQ {edge.toSec}
-              </text>
-            </g>
-          ))}
-
-          {/* Trains placed outside the junction */}
-          {trainIds.map((tid) => {
-            const p = TRAIN_POS[tid];
-            const tr = snapshot.trains[tid];
-            const badgeCol = trainBadgeColor(tr.status);
-            const isPriority = tid === priorityTrain;
-            return (
-              <g key={`train-${tid}`} transform={`translate(${p.x}, ${p.y})`}>
-                <rect
-                  x="-50"
-                  y="-25"
-                  width="100"
-                  height="50"
-                  rx="11"
-                  fill="#0f1726"
-                  stroke={badgeCol}
-                  strokeWidth={isPriority ? 2.5 : 1.75}
-                />
-                {/* Status lamp indicator */}
-                <g transform="translate(-41,-15)" fill="none" stroke={badgeCol} strokeWidth="1.5">
-                  <rect width="15" height="20" rx="4" /><rect x="3" y="4" width="9" height="6" rx="1"/>
-                  <path d="M3 15h2m5 0h2M4 20l-3 4m10-4 3 4M3 23h9"/>
-                </g>
-                {isPriority && (
-                  <>
-                    <rect
-                      x="-31"
-                      y="-34"
-                      width="62"
-                      height="14"
-                      rx="4"
-                      fill="#fbbf24"
-                    />
-                    <text
-                      x="0"
-                      y="-24"
-                      textAnchor="middle"
-                      fill="#070b11"
-                      fontSize="8.3"
-                      fontWeight="700"
-                      fontFamily="JetBrains Mono, monospace"
-                    >
-                      EXPRESS
-                    </text>
-                  </>
-                )}
-                <text
-                  x="2"
-                  y="-5"
-                  textAnchor="middle"
-                  fill="#f8fafc"
-                  fontSize="14.5"
-                  fontWeight="700"
-                  fontFamily="JetBrains Mono, monospace"
-                >
-                  {tid} {tr.crossing_order ? `#${tr.crossing_order}` : ''}
-                </text>
-                <text
-                  x="0"
-                  y="9"
-                  textAnchor="middle"
-                  fill="#94a3b8"
-                  fontSize="9.5"
-                  fontFamily="JetBrains Mono, monospace"
-                >
-                  {tr.route[0]}→{tr.route[1]}
-                </text>
-                <text
-                  x="0"
-                  y="19.5"
-                  textAnchor="middle"
-                  fill={badgeCol}
-                  fontSize="8.3"
-                  fontWeight="700"
-                  fontFamily="JetBrains Mono, monospace"
-                >
-                  {tr.status.toUpperCase()}
-                </text>
-              </g>
-            );
+            </g>;
           })}
         </svg>
       </div>
@@ -551,19 +230,19 @@ export const JunctionDiagram: React.FC<Props> = ({
       {/* Legend */}
       <div className="legend">
         <span className="legend-item">
-          <span className="swatch" style={{ background: '#3b4a5e' }} /> Free section
+          <span className="swatch" style={{ background: 'var(--muted)' }} /> Free section
         </span>
         <span className="legend-item">
-          <span className="swatch" style={{ background: '#f59e0b' }} /> Tentative booking
+          <span className="swatch" style={{ background: 'var(--amber)' }} /> Tentative booking
         </span>
         <span className="legend-item">
-          <span className="swatch" style={{ background: '#ef4444' }} /> Blocked request
+          <span className="swatch" style={{ background: 'var(--red)' }} /> Blocked request
         </span>
         <span className="legend-item">
-          <span className="swatch" style={{ background: '#10b981' }} /> Occupied / crossing
+          <span className="swatch" style={{ background: 'var(--green)' }} /> Occupied / crossing
         </span>
         <span className="legend-item">
-          <span className="swatch" style={{ background: '#a78bfa' }} /> Paused until other crosses
+          <span className="swatch" style={{ background: 'var(--paused)' }} /> Paused until other crosses
         </span>
       </div>
 

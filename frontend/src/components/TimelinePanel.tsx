@@ -5,6 +5,15 @@ export function SignalLamp({ color }: { color?: string }) {
   return <i aria-hidden="true" className="signal-lamp" style={{ color }} />;
 }
 
+export function Divider({value,change}:{value:number;change:(v:number)=>void}) {
+  function update(v:number) { change(Math.max(32,Math.min(78,Math.round(v)))); }
+  return <div className="divider" role="separator" aria-label="Resize panes" aria-orientation="vertical" aria-valuemin={32} aria-valuemax={78} aria-valuenow={value} tabIndex={0}
+    onPointerDown={e=>e.currentTarget.setPointerCapture(e.pointerId)}
+    onPointerMove={e=>{if(e.currentTarget.hasPointerCapture(e.pointerId)){const box=e.currentTarget.parentElement!.getBoundingClientRect();update((e.clientX-box.left)/box.width*100);}}}
+    onPointerUp={e=>e.currentTarget.releasePointerCapture(e.pointerId)}
+    onKeyDown={e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();e.stopPropagation();update(value+(e.key==='ArrowRight'?2:-2));}}}/>;
+}
+
 interface Props {
   events: SimEvent[];
   selectedIndex: number;
@@ -14,7 +23,7 @@ interface Props {
 function eventClass(eventType: string): string {
   if (eventType.includes('cross')) return 'crossing';
   if (eventType.includes('yield')) return 'yield';
-  if (eventType.includes('blocked')) return 'blocked';
+  if (eventType.includes('blocked') || eventType.includes('deadlock')) return 'blocked';
   return '';
 }
 

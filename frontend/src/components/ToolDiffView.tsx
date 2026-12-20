@@ -1,4 +1,5 @@
 import React from 'react';
+import { JsonViewer } from './TraceWaterfall';
 import type { ObservationDiffResponse, WaitForEdge } from '../types';
 
 interface Props {
@@ -7,16 +8,6 @@ interface Props {
 }
 
 export const ToolDiffView: React.FC<Props> = ({ diff, onRefresh }) => {
-  const pane = React.useRef<HTMLDivElement>(null);
-  React.useLayoutEffect(() => {
-    const container = pane.current;
-    const change = container?.querySelector<HTMLElement>('.addition')?.parentElement;
-    if (container && change) {
-      container.scrollTop = change.offsetTop - container.clientHeight * .18;
-      container.scrollLeft = Math.max(0, container.scrollWidth / 2 - container.clientWidth * .35);
-    }
-  }, [diff]);
-
   if (!diff) {
     return (
       <div className="panel">
@@ -25,12 +16,6 @@ export const ToolDiffView: React.FC<Props> = ({ diff, onRefresh }) => {
     );
   }
 
-  const base = JSON.stringify(diff.baseline, null, 2).split('\n');
-  const field = diff.added_field;
-  const aware = JSON.stringify({ ...Object.fromEntries(Object.entries(diff.cycle_aware).filter(([key]) => key !== field)), [field]: diff.cycle_aware[field] }, null, 2).split('\n');
-  const start = base.length - 1;
-  const blank = aware.length - base.length;
-  const baseline = [...base.slice(0, -1), ...Array(blank).fill(' '), '}'];
   const analysis = (diff.cycle_aware.deadlock_analysis ?? {}) as {
     cycle_detected?: boolean;
     cycle_trains?: string[];
@@ -46,7 +31,7 @@ export const ToolDiffView: React.FC<Props> = ({ diff, onRefresh }) => {
       <div className="panel">
         <div className="panel-header">
           <h3 className="panel-title">
-            Changed Observation Tool: <code>inspect_junction()</code>
+            Tool response <code>inspect_junction()</code>
           </h3>
           <div style={{ display: 'flex', gap: 8 }}>
             <button className="btn" onClick={() => onRefresh(false)}>
@@ -70,7 +55,7 @@ export const ToolDiffView: React.FC<Props> = ({ diff, onRefresh }) => {
               {edges.map((e, i) => (
                 <React.Fragment key={`${e.waiting_train}-${e.requested_section}`}>
                   <span className="cycle-node">{e.waiting_train}</span>
-                  <span className="cycle-edge" style={{ animationDelay: `${i * 200}ms` }}>
+                  <span className="cycle-edge">
                     ── wants <code>{e.requested_section}</code> ──→
                   </span>
                   {(i === edges.length - 1 || edges[i + 1].waiting_train !== e.blocking_train) && (
@@ -87,14 +72,8 @@ export const ToolDiffView: React.FC<Props> = ({ diff, onRefresh }) => {
             </div>
           )}
 
-          <div className="code-compare">
-            <div className="code-scroll" ref={pane} tabIndex={0} aria-label="Aligned tool responses">
-              <div className="code-sheet"><div className="code-titles"><strong>Baseline <small>v1</small></strong><strong>Cycle-aware <small>v2</small> <span className="pill green">+1 field</span></strong></div>
-              {aware.map((line, i) => <div className="code-row" key={i}>
-                <code>{baseline[i]}</code><code className={i >= start && i < aware.length - 1 ? 'addition' : ''}>{line}</code>
-              </div>)}</div>
-            </div>
-          </div>
+          <JsonViewer key={diff.scenario+diff.state_version+diff.priority_train} value={diff.cycle_aware} base={diff.baseline} added={diff.added_field}/>
+
         </div>
       </div>
     </div>

@@ -1,8 +1,10 @@
 import React, { useMemo, useState } from 'react';
+import { Divider } from './TimelinePanel';
 import type { AgentRunResult, CapturedSpan } from '../types';
 
 interface Props {
   run: AgentRunResult | null;
+  initialSpanId?: string;
 }
 
 function spanFlag(span: CapturedSpan): { label: string; anomaly: boolean } | null {
@@ -32,9 +34,72 @@ function barKind(span: CapturedSpan, anomaly: boolean): string {
   return 'tool';
 }
 
-export const TraceWaterfall: React.FC<Props> = ({ run }) => {
-  const [selectedSpanId, setSelectedSpanId] = useState<string | null>(null);
+type TreeLine = {path:string; label:string; depth:number; value:unknown; branch:boolean; close?:boolean};
+function treeLines(root:unknown, folded:Set<string>, searching:boolean) {
+  const rows:TreeLine[]=[];
+  function visit(value:unknown,path:string,label:string,depth:number) {
+    const branch=value!==null && typeof value==='object';
+    rows.push({path,label,depth,value,branch});
+    if(!branch || (folded.has(path) && !searching)) return;
+    for(const [key,child] of Object.entries(value as object)) {
+      const segment=Array.isArray(value)?'['+key+']':/^[a-zA-Z_$][\w$]*$/.test(key)?'.'+key:'['+JSON.stringify(key)+']';
+      visit(child,path+segment,Array.isArray(value)?key:JSON.stringify(key),depth+1);
+    }
+    rows.push({path,label:'',depth,value,branch:false,close:true});
+  }
+  visit(root,'$','',0);
+  return rows;
+}
 
+export function JsonViewer({value,base,added}:{value:Record<string,unknown>;base?:Record<string,unknown>;added?:string}) {
+  const [folded,setFolded]=useState<Set<string>>(new Set());
+  const [expanded,setExpanded]=useState<Set<string>>(new Set());
+  const [query,setQuery]=useState('');
+  const [path,setPath]=useState('$');
+  const [match,setMatch]=useState(0);
+  const [notice,setNotice]=useState('');
+  const scroller=React.useRef<HTMLDivElement>(null);
+  const rows=useMemo(()=>treeLines(value,folded,!!query),[value,folded,query]);
+  const baselineRows=useMemo(()=>new Map((base?treeLines(base,folded,!!query):[]).map(r=>[r.path+(r.close?":close":""),r])),[base,folded,query]);
+  const matches=rows.flatMap((r,i)=>!r.close && query && (r.label+' '+(r.branch?'':JSON.stringify(r.value))).toLowerCase().includes(query.toLowerCase())?[i]:[]);
+  const index=matches.length?matches[match%matches.length]:-1;
+  const isAdded=(p:string)=>!!added && (p==='$.'+added || p.startsWith('$.'+added+'.') || p.startsWith('$.'+added+'['));
+  React.useLayoutEffect(()=>{
+    const box=scroller.current;
+    const target=index>=0?box?.querySelector<HTMLElement>('[data-line="'+index+'"]'):added?box?.querySelector<HTMLElement>('.added-row'):null;
+    if(box && target) box.scrollTop=target.offsetTop-54;
+  },[index,added,value]);
+  function toggle(current:Set<string>,key:string,set:(v:Set<string>)=>void) {const next=new Set(current);if(next.has(key))next.delete(key);else next.add(key);set(next);}
+  async function copy(text:string,what:string){try{await navigator.clipboard.writeText(text);setNotice(what+' copied');}catch{setNotice('Clipboard unavailable');}}
+  function cell(r:TreeLine,line:number) {
+    const raw=r.close?(Array.isArray(r.value)?']':'}'):r.branch?(Array.isArray(r.value)?'[':'{'):JSON.stringify(r.value);
+    const long=raw.length>90 && !expanded.has(r.path);
+    return <div className="tree-cell" onFocus={()=>setPath(r.path)} onMouseEnter={()=>setPath(r.path)}>
+      <span className="line-no">{line}</span><span className="tree-content" style={{paddingLeft:r.depth*12}}>
+        {r.branch && <button aria-label={'Toggle '+r.path} onClick={()=>toggle(folded,r.path,setFolded)}>{folded.has(r.path)&&!query?'▸':'▾'}</button>}
+        {r.label && <span className="json-key">{r.label}: </span>}<span className={'json-'+typeof r.value}>{long?raw.slice(0,88)+'…':raw}</span>
+        {r.branch && folded.has(r.path) && !query && ' … '+(Array.isArray(r.value)?']':'}')}
+        {!r.branch && typeof r.value==='string' && raw.length>90 && <button onClick={()=>toggle(expanded,r.path,setExpanded)}>{long?'Expand':'Collapse'}</button>}
+      </span><span className="copy-tools"><button onClick={()=>copy(r.path,'Path')}>Path</button><button onClick={()=>copy(JSON.stringify(r.value,null,2),'Value')}>Value</button></span></div>;
+  }
+  let baseNo=0;
+  return <div className="tree-view"><div className="tree-toolbar"><input aria-label="Search JSON" type="search" placeholder="Search keys or values" value={query} onChange={e=>{setQuery(e.target.value);setMatch(0)}}/>
+    {query && <button disabled={!matches.length} onClick={()=>setMatch(match+1)}>{matches.length?match%matches.length+1:0}/{matches.length} matches ↓</button>}
+    <small role="status">{notice}</small></div><div className="breadcrumb">{path}</div>
+    <div className="tree-scroll" ref={scroller}><div className={base?'tree-sheet paired':'tree-sheet'}>
+    {base && <div className="tree-heading"><strong>Baseline / v1</strong><strong>Cycle-aware / v2 <small className="green">+1 field</small></strong></div>}
+    {rows.map((r,i)=>{const addedRow=isAdded(r.path);if(!addedRow)baseNo++;
+      return <div key={r.path+(r.close?':close':'')} data-line={i} className={['tree-line',addedRow?'added-row':'',index===i?'match':''].join(' ')}>
+        {base && (addedRow?<div/>:cell(baselineRows.get(r.path+(r.close?":close":""))??r,baseNo))}{cell(r,i+1)}</div>;
+    })}</div></div></div>;
+}
+
+export const TraceWaterfall: React.FC<Props> = ({ run, initialSpanId }) => {
+  const [selectedSpanId, setSelectedSpanId] = useState<string | null>(initialSpanId ?? null);
+
+  const [width,setWidth]=useState(65);
+  const [drawer,setDrawer]=useState(true);
+  const [linked,setLinked]=useState<string|null>(null);
   const [cursor, setCursor] = useState<number | null>(null);
   const spans = run?.trace?.spans ?? [];
   const totalDur = useMemo(() => {
@@ -96,7 +161,7 @@ export const TraceWaterfall: React.FC<Props> = ({ run }) => {
           <div className="kpi-label">Outcome</div>
           <div
             className="kpi-value"
-            style={{ color: run.all_completed ? '#10b981' : '#ef4444' }}
+            style={{ color: run.all_completed ? 'var(--green)' : 'var(--red)' }}
           >
             {run.all_completed ? 'CLEARED' : `${run.trains_completed}/3`}
           </div>
@@ -119,7 +184,7 @@ export const TraceWaterfall: React.FC<Props> = ({ run }) => {
           <div className="kpi-label">Retries Unchanged</div>
           <div
             className="kpi-value"
-            style={{ color: run.retries_unchanged_state > 0 ? '#ef4444' : '#10b981' }}
+            style={{ color: run.retries_unchanged_state > 0 ? 'var(--red)' : 'var(--text)' }}
           >
             {run.retries_unchanged_state}
           </div>
@@ -136,14 +201,15 @@ export const TraceWaterfall: React.FC<Props> = ({ run }) => {
         </div>
       </div>
 
-      {run.error && <div className="error-banner">Run error: {run.error}</div>}
+      {run.error && <div className="trace-fault">Model fault: {run.error}</div>}
 
+      <div className={drawer && selected?'split trace-split':''} style={{'--split':width+'%'} as React.CSSProperties}>
       {/* Trace header & waterfall */}
       <div className="panel">
         <div className="panel-header">
           <h3 className="panel-title">
             Sentry Agent Trace
-            <span className={`pill ${run.variant === 'cycle_aware' ? 'green' : 'amber'}`}>
+            <span className="pill">
               {run.variant}
             </span>
             <span className="pill">{run.model}</span>
@@ -181,13 +247,13 @@ export const TraceWaterfall: React.FC<Props> = ({ run }) => {
             const x = (event.clientX - track.left) / track.width;
             setCursor(x >= 0 && x <= 1 ? x : null);
           }} onPointerLeave={() => setCursor(null)}>
-            <div className="span-row timetable-head"><span>Operation / span</span><div className="tick-labels">{[0,.25,.5,.75,1].map(n => <span key={n}>{Math.round(n * totalDur)} ms</span>)}</div><span>In / out</span><span>Duration</span></div>
+            <div className="span-row timetable-head"><span>Operation / span</span><div className="tick-labels">{cursor!==null && <output style={{left:Math.min(cursor*100,80)+"%"}}>{Math.round(cursor*totalDur)} ms</output>}{[0,.25,.5,.75,1].map(n => <span key={n}>{Math.round(n * totalDur)} ms</span>)}</div><span>In / out</span><span>Duration</span></div>
             {spans.map((sp) => {
               const isRoot = !sp.parent_span_id;
               const flag = spanFlag(sp);
               const kind = barKind(sp, flag?.anomaly ?? false);
               const leftPct = (sp.rel_start_ms / totalDur) * 100;
-              const widthPct = Math.max((sp.duration_ms / totalDur) * 100, 1.5);
+              const widthPct = (sp.duration_ms / totalDur) * 100;
               const isSelected = selected?.span_id === sp.span_id;
               const inTok = sp.attributes['gen_ai.usage.input_tokens'];
               const outTok = sp.attributes['gen_ai.usage.output_tokens'];
@@ -198,9 +264,11 @@ export const TraceWaterfall: React.FC<Props> = ({ run }) => {
                   className={`span-row ${isSelected ? 'selected' : ''} ${
                     flag?.anomaly ? 'anomaly' : ''
                   }`}
-                  role="button" tabIndex={0} aria-pressed={isSelected}
-                  onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelectedSpanId(sp.span_id); } }}
-                  onClick={() => setSelectedSpanId(sp.span_id)}
+                  role="button" tabIndex={0} aria-pressed={isSelected} style={{opacity:linked && linked!==sp.span_id? .45:1}}
+                  onMouseEnter={()=>setLinked(sp.span_id)} onMouseLeave={()=>setLinked(null)}
+                  onFocus={()=>setLinked(sp.span_id)} onBlur={()=>setLinked(null)}
+                  onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelectedSpanId(sp.span_id); setDrawer(true); } }}
+                  onClick={() => {setSelectedSpanId(sp.span_id);setDrawer(true)}}
                 >
                   <div className="span-label" style={{ paddingLeft: isRoot ? 0 : 18 }}>
                     <span className="span-op">
@@ -217,32 +285,36 @@ export const TraceWaterfall: React.FC<Props> = ({ run }) => {
                     <div
                       className={`span-bar ${kind}`}
                       style={{
-                        left: `${Math.min(leftPct, 98)}%`,
-                        width: `${Math.min(widthPct, 100 - Math.min(leftPct, 98))}%`,
+                        left: `${leftPct}%`,
+                        width: `${Math.min(widthPct, 100 - leftPct)}%`,
                       }}
-                    />
+                    >{kind==='anomaly' && <svg width="100%" height="10" aria-hidden="true"><defs><pattern id={'h'+sp.span_id} width="6" height="6" patternUnits="userSpaceOnUse"><path d="M-1 1l2-2m-1 7 6-6m-1 7 2-2" stroke="var(--red)"/></pattern></defs><rect width="100%" height="10" fill={`url(#h${sp.span_id})`}/></svg>}</div>
                   </div>
                   <div className="span-tok">
                     {inTok !== undefined && outTok !== undefined
-                      ? `${Number(inTok)} / ${Number(outTok)} tok`
+                      ? <>{Number(inTok)} / {Number(outTok)} <small>tok</small></>
                       : '—'}
                   </div>
-                  <div className="span-dur">{sp.duration_ms.toFixed(1)} ms</div>
+                  <div className="span-dur">{sp.duration_ms.toFixed(1)} <small>ms</small></div>
                 </div>
               );
             })}
           </div></div>
+          <h4>Recorded events</h4><div className="trace-events">{run.final_state.events.map(event=>{
+            const tool=spans.find(sp=>sp.op==='gen_ai.execute_tool' && event.state_version>Number(sp.attributes['signal_zero.state_version_before']) && event.state_version<=Number(sp.attributes['signal_zero.state_version_after']));
+            return <button key={event.event_id} className={linked && linked!==tool?.span_id?'dim':''} onFocus={()=>setLinked(tool?.span_id??null)} onBlur={()=>setLinked(null)} onMouseEnter={()=>setLinked(tool?.span_id??null)} onMouseLeave={()=>setLinked(null)} onClick={()=>{if(tool){setSelectedSpanId(tool.span_id);setDrawer(true)}}}><code>v{event.state_version}</code>{event.message}</button>;
+          })}</div>
         </div>
       </div>
 
       {/* Selected Span Attribute Inspector */}
-      {selected && (
+      {drawer && selected && (<><Divider value={width} change={setWidth}/>
         <div className="panel inspector" key={selected.span_id}>
           <div className="panel-header">
             <h3 className="panel-title">
               Span Attributes: <code>{selected.name}</code>
             </h3>
-            <span className="pill">{selected.op}</span>
+            <button onClick={()=>setDrawer(false)}>Close</button>
           </div>
           <div className="panel-body">
             {quickChips.length > 0 && (
@@ -255,10 +327,10 @@ export const TraceWaterfall: React.FC<Props> = ({ run }) => {
                 ))}
               </div>
             )}
-            <pre className="json-box">{JSON.stringify(selected.attributes, null, 2).split(/("(?:\\.|[^"\\])*"(?=\s*:)|"(?:\\.|[^"\\])*")/g).map((part,i,parts) => <span key={i} className={part.startsWith('"') ? parts[i+1]?.trimStart().startsWith(':') ? 'json-key' : 'json-string' : undefined}>{part}</span>)}</pre>
+            <JsonViewer value={selected.attributes}/>
           </div>
-        </div>
-      )}
+        </div></>
+      )}</div>
     </div>
   );
 };

@@ -16,7 +16,7 @@ interface Props {
   priorityTrain: TrainId;
   runningExperiment: boolean;
   onRunExperiment: () => void;
-  onInspectTrace: (run: AgentRunResult) => void;
+  onInspectTrace: (run: AgentRunResult, spanId?: string) => void;
 }
 
 function countTruncations(runs: AgentRunResult[]): number {
@@ -51,8 +51,29 @@ function formatted(key: Metric, n: number | null) {
   return n.toLocaleString();
 }
 
+function RunEvidence({runs,inspect}:{runs:AgentRunResult[];inspect:(run:AgentRunResult,spanId?:string)=>void}) {
+  const [id,setId]=useState('');
+  const [spanId,setSpanId]=useState<string|null>(null);
+  const run=runs.find(r=>r.run_id===id)??runs[0];
+  if(!run)return null;
+  const spans=run.trace.spans;
+  const duration=Math.max(1,...spans.map(sp=>sp.rel_start_ms+sp.duration_ms));
+  const events=run.final_state.events;
+  return <div className="run-evidence"><label>Recorded run <select value={run.run_id} onChange={e=>{setId(e.target.value);setSpanId(null)}}>
+    {runs.map(r=><option key={r.run_id} value={r.run_id}>#{r.run_index} · {r.trains_completed}/3 crossed</option>)}</select></label>
+    <h4>Span timing</h4>{spans.map(sp=><button key={sp.span_id} className={spanId && spanId!==sp.span_id?'dim':''}
+      onFocus={()=>setSpanId(sp.span_id)} onBlur={()=>setSpanId(null)} onMouseEnter={()=>setSpanId(sp.span_id)} onMouseLeave={()=>setSpanId(null)} onClick={()=>inspect(run,sp.span_id)}>
+      <span>{sp.name}</span><svg viewBox="0 0 100 10" preserveAspectRatio="none"><rect x={sp.rel_start_ms/duration*100} y="2" width={Math.max(.5,sp.duration_ms/duration*100)} height="6" fill="var(--secondary)"/></svg></button>)}
+    <h4>Event timeline</h4>{events.map(event=>{
+      const tool=spans.find(sp=>sp.op==='gen_ai.execute_tool' && event.state_version>Number(sp.attributes['signal_zero.state_version_before']) && event.state_version<=Number(sp.attributes['signal_zero.state_version_after']));
+      return <div tabIndex={0} className={'evidence-event '+(spanId && spanId!==tool?.span_id?'dim':'')} key={event.event_id}
+        onFocus={()=>setSpanId(tool?.span_id??null)} onBlur={()=>setSpanId(null)} onMouseEnter={()=>setSpanId(tool?.span_id??null)} onMouseLeave={()=>setSpanId(null)}>
+        <code>v{event.state_version}</code> {event.message}</div>;
+    })}<button className="run-link" onClick={()=>inspect(run)}>Inspect full trace ↗</button></div>;
+}
+
 function Ledger({ experiment, inspect, hover, setHover }: {
-  experiment: ExperimentResult; inspect: (r: AgentRunResult) => void;
+  experiment: ExperimentResult; inspect: (r: AgentRunResult,spanId?:string) => void;
   hover: string | null; setHover: (label: string | null) => void;
 }) {
   const rows = Object.values(experiment.summary);
@@ -93,7 +114,7 @@ function Ledger({ experiment, inspect, hover, setHover }: {
             <path d="M82 3v20" stroke="var(--line)"/>
             <rect x="83" y="10" height="6" width={w} fill={index>1?'none':index===1?'var(--text)':'var(--muted)'} stroke="var(--secondary)" strokeDasharray={index===3?'2 2':undefined}/>
             {metric==='success_rate' && index===0 && <rect x={83+w} y="11" height="4" width={132-w} fill="var(--red)"/>}
-            <text x={metric==='success_rate' && index===0?220:88+w} y="17">{metric==='success_rate'?Math.round(r[metric]*100)+'%':metric==='avg_cost_usd'?'$'+r[metric].toFixed(6):r[metric].toFixed(0)+' ms'}</text>
+            <text x={metric==='success_rate' && index===0?220:88+w} y="17">{metric==='success_rate'?Math.round(r[metric]*100)+'%':metric==='avg_cost_usd'?'$'+r[metric].toFixed(6):r[metric].toFixed(r[metric]<1?1:0)+' ms'}</text>
           </svg></button>;
         })}</section>;
     })}</div>
@@ -106,9 +127,9 @@ function Ledger({ experiment, inspect, hover, setHover }: {
           return <td key={k}><span className={min!==max && (r[k]===min || r[k]===max)?'extreme':''}>{k==='success_rate'?`${r.successes}/${r.runs} · `:''}{formatted(k,r[k])}</span>
           {['total_tokens','total_cost_usd','avg_wall_time_ms'].includes(k) && <svg className="spark" viewBox="0 0 100 4" preserveAspectRatio="none"><rect width={max?(r[k]??0)/max*100:0} height="4" fill="currentColor"/></svg>}</td>;
         })}</tr>)}</tbody><tfoot><tr><td>All {runs} runs</td>{visible.map(([k])=><td key={k}>{formatted(k,footer(k))}</td>)}</tr></tfoot></table></div>
-      {selected && <><Divider value={width} change={setWidth}/><aside className="drawer"><header><h3>{selected.label}</h3><button onClick={()=>setOpen(null)}>Close</button></header>
+      {selected && <><Divider value={width} change={setWidth}/><aside {...links(selected)} className={`drawer ${hover && hover!==selected.label?"dim":""}`}><header><h3>{selected.label}</h3><button onClick={()=>setOpen(null)}>Close</button></header>
         <p>{selected.successes}/{selected.runs} cleared · {selected.total_tokens.toLocaleString()} tok</p>
-        {variantRuns.map(r=><button className="run-link" key={r.run_id} onClick={()=>inspect(r)}>Run {r.run_index} · {r.trains_completed}/3 crossed ↗</button>)}
+        <RunEvidence key={selected.label} runs={variantRuns} inspect={inspect}/>
         {!variantRuns.length && <p>{experiment.rule_run.crossing_sequence.join(' → ')}</p>}
       </aside></>}
     </div>
@@ -147,7 +168,7 @@ interface RunColumnProps {
   run: AgentRunResult;
   title: string;
   accent: 'red' | 'green';
-  onInspectTrace: (run: AgentRunResult) => void;
+  onInspectTrace: (run: AgentRunResult, spanId?: string) => void;
 }
 
 const RunColumn: React.FC<RunColumnProps> = ({ run, title, accent, onInspectTrace }) => {
