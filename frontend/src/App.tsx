@@ -14,10 +14,12 @@ import type {
   ScenarioId,
   SimulatorState,
   TrainId,
+  ObservationMode,
 } from './types';
 
 type Tab = 'junction' | 'trace' | 'diff' | 'compare';
 type SpeedMs = 0 | 250 | 650 | 1100;
+type AgentVariant = ObservationMode | 'edges_only';
 
 export default function App() {
   const [density,setDensity]=useState<'compact'|'comfortable'>('compact');
@@ -179,11 +181,11 @@ export default function App() {
     }
   };
 
-  const handleRunAgent = async (variant: 'baseline' | 'cycle_aware') => {
+  const handleRunAgent = async (variant: AgentVariant) => {
     setRunningAgent(variant);
     setError(null);
     try {
-      const res = await api.runAgent(variant, scenario, priorityTrain);
+      const res = await api.runAgent(variant as ObservationMode, scenario, priorityTrain);
       setActiveRun(res);
       setTab('trace');
     } catch (err) {
@@ -262,6 +264,7 @@ export default function App() {
   const commands = [
     ...views.map(([id,title])=>({label:'Open '+title,action:()=>setTab(id),disabled:false})),
     {label:'Run baseline',action:()=>handleRunAgent('baseline'),disabled:!!runningAgent},
+    {label:'Run edges-only',action:()=>handleRunAgent('edges_only'),disabled:!!runningAgent},
     {label:'Run cycle-aware',action:()=>handleRunAgent('cycle_aware'),disabled:!!runningAgent},
     {label:'Reset junction',action:()=>handleReset(),disabled:busy},
     {label:'Copy trace ID',action:()=>navigator.clipboard.writeText(activeRun!.trace.trace_id),disabled:!activeRun}
@@ -439,6 +442,9 @@ export default function App() {
                   >
                     {runningAgent === 'cycle_aware' ? 'Running…' : 'Cycle-aware AI'}
                   </button>
+                  <button className="btn" disabled={!!runningAgent} onClick={() => handleRunAgent('edges_only')}>
+                    {runningAgent === 'edges_only' ? 'Running…' : 'Edges-only AI'}
+                  </button>
                 </div>
               </div>
 
@@ -603,6 +609,9 @@ export default function App() {
                 onClick={() => handleRunAgent('cycle_aware')}
               >
                 {runningAgent === 'cycle_aware' ? 'Running Cycle-Aware…' : 'New Cycle-Aware Run'}
+              </button>
+              <button className="btn" disabled={!!runningAgent} onClick={() => handleRunAgent('edges_only')}>
+                {runningAgent === 'edges_only' ? 'Running Edges-only…' : 'New Edges-only Run'}
               </button>
               {experiment && (
                 <>

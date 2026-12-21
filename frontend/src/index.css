@@ -121,3 +121,14 @@ tbody tr {cursor:pointer}tfoot td {color:var(--secondary);border-top:1px solid v
 @media(max-width:780px) {.app-shell {padding:0 10px 16px}.split {display:block}.divider {display:none}.dispatch-sidebar {margin-top:10px}.chart-grid,.diff-grid {grid-template-columns:1fr}.story-strip,.kpi-grid {grid-template-columns:1fr 1fr}.story-cell,.kpi-card {border-bottom:1px solid var(--line);padding:9px}.brand>div {display:block}.topbar {padding:12px 0}.brand h1 {font-size:22px}.brand p {font-size:12px}.junction-svg-wrap svg {height:auto;min-height:200px}.panel-body,.panel-header {padding:8px}.control-label {font-size:11px}.command-bar select {font-size:11px}.story-strip {margin:8px 0 12px}.rail .rail-toggle {height:48px}.replay-pair .junction-svg-wrap svg {height:auto}.inspector {border-left:2px solid var(--steel)}}
 @media(prefers-reduced-motion:reduce) {*,*::before,*::after {animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
+.quality-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);margin:10px 0}
+.quality-cell {padding:8px 10px;border-right:1px solid var(--line);font:11px var(--mono)}
+.quality-cell:last-child {border:0}.quality-cell h3 {font:12px var(--display);margin-bottom:5px}
+.quality-cell p {display:flex;justify-content:space-between;gap:6px;border-top:1px solid var(--line);margin:0;padding:4px 0;color:var(--secondary)}
+.quality-cell strong {color:var(--text);font-weight:500}.quality-cell small {max-width:120px}
+@media(max-width:780px) {.quality-grid {grid-template-columns:1fr}.quality-cell {border-right:0;border-bottom:1px solid var(--line)}}
+.reported-aggregate {display:grid;grid-template-columns:2fr repeat(4,minmax(0,1fr));align-items:center;border:1px solid var(--strong);background:#202324;margin-bottom:10px}
+.reported-aggregate>div {padding:7px 9px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:2px;min-width:0}
+.reported-aggregate>div:last-child {border:0}.reported-aggregate strong {font:15px var(--mono);font-variant-numeric:tabular-nums}
+.reported-aggregate small {font-size:10px;color:var(--secondary)}
+@media(max-width:780px) {.reported-aggregate {grid-template-columns:1fr 1fr}.reported-aggregate>div:first-child {grid-column:1/-1}.reported-aggregate>div {border-bottom:1px solid var(--line)}}

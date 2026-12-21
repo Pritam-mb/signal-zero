@@ -1,0 +1,294 @@
+{
+  "batch_id": "batch-1797781382468",
+  "source": "backend/results/latest_experiment.json",
+  "archive": "experiment.json",
+  "sha256": "4a64d0a4f3fc84903c4759b8f81d471a1dbd6080cb703e790a703b1ae6414efa",
+  "created_at_epoch_ms": 1797781382468,
+  "git_revision": "394d2ef05767c0233840f6f5d0012ff353393769",
+  "model": "openai/gpt-oss-20b",
+  "provider": "groq",
+  "priority_train": "T2",
+  "runs_per_variant": 5,
+  "decision_limit": 6,
+  "temperature": "unavailable in archived experiment JSON; current config defaults to 0.2 but must not be attributed retrospectively",
+  "completion_cap": "unknown. Request body does not specify max_tokens or max_completion_tokens; observed 2048 finish_reason=length is provider evidence only.",
+  "prompt_version": "sha256:bfdc23ce76e1c408e48fa67b448331e986ff9dd1f309d283752574379824b7b9",
+  "tool_schema_version": "sha256:bfdc23ce76e1c408e48fa67b448331e986ff9dd1f309d283752574379824b7b9",
+  "trace_count": 11,
+  "distinct_trace_count": 11,
+  "runs": [
+    {
+      "run_id": "sz-baseline-deadlock_triangle-pT2-r1-298925",
+      "variant": "baseline",
+      "scenario": "deadlock_triangle",
+      "priority": "T2",
+      "index": 1,
+      "trace_id": "27fc11ba54c8470da44d0e3c7c5ca2b8",
+      "trace_url": "https://js-mastery-40c.sentry.io/explore/traces/trace/27fc11ba54c8470da44d0e3c7c5ca2b8/",
+      "conversation_id": "sz-baseline-deadlock_triangle-pT2-r1-298925",
+      "cleared": false,
+      "crossing_sequence": [],
+      "error": null,
+      "finish_reasons": [
+        "tool_calls",
+        "length"
+      ],
+      "output_tokens": [
+        132,
+        2048
+      ],
+      "actual_output_cap": "not explicitly sent by request body"
+    },
+    {
+      "run_id": "sz-baseline-deadlock_triangle-pT2-r2-9d0ab5",
+      "variant": "baseline",
+      "scenario": "deadlock_triangle",
+      "priority": "T2",
+      "index": 2,
+      "trace_id": "20e5cfaa88704704b6c74c93d9a79cf9",
+      "trace_url": "https://js-mastery-40c.sentry.io/explore/traces/trace/20e5cfaa88704704b6c74c93d9a79cf9/",
+      "conversation_id": "sz-baseline-deadlock_triangle-pT2-r2-9d0ab5",
+      "cleared": false,
+      "crossing_sequence": [],
+      "error": null,
+      "finish_reasons": [
+        "length"
+      ],
+      "output_tokens": [
+        2048
+      ],
+      "actual_output_cap": "not explicitly sent by request body"
+    },
+    {
+      "run_id": "sz-baseline-deadlock_triangle-pT2-r3-c870b3",
+      "variant": "baseline",
+      "scenario": "deadlock_triangle",
+      "priority": "T2",
+      "index": 3,
+      "trace_id": "94deaf188b624570bfa363135c3f5706",
+      "trace_url": "https://js-mastery-40c.sentry.io/explore/traces/trace/94deaf188b624570bfa363135c3f5706/",
+      "conversation_id": "sz-baseline-deadlock_triangle-pT2-r3-c870b3",
+      "cleared": true,
+      "crossing_sequence": [
+        "T2",
+        "T1",
+        "T3"
+      ],
+      "error": null,
+      "finish_reasons": [
+        "tool_calls",
+        "tool_calls"
+      ],
+      "output_tokens": [
+        136,
+        1242
+      ],
+      "actual_output_cap": "not explicitly sent by request body"
+    },
+    {
+      "run_id": "sz-baseline-deadlock_triangle-pT2-r4-3f604b",
+      "variant": "baseline",
+      "scenario": "deadlock_triangle",
+      "priority": "T2",
+      "index": 4,
+      "trace_id": "fd890d12d10047418dbd98b9d33f9c27",
+      "trace_url": "https://js-mastery-40c.sentry.io/explore/traces/trace/fd890d12d10047418dbd98b9d33f9c27/",
+      "conversation_id": "sz-baseline-deadlock_triangle-pT2-r4-3f604b",
+      "cleared": false,
+      "crossing_sequence": [],
+      "error": null,
+      "finish_reasons": [
+        "tool_calls",
+        "length"
+      ],
+      "output_tokens": [
+        119,
+        2048
+      ],
+      "actual_output_cap": "not explicitly sent by request body"
+    },
+    {
+      "run_id": "sz-baseline-deadlock_triangle-pT2-r5-24dd13",
+      "variant": "baseline",
+      "scenario": "deadlock_triangle",
+      "priority": "T2",
+      "index": 5,
+      "trace_id": "98e69ba6d5e84de18faebbfac4eee02f",
+      "trace_url": "https://js-mastery-40c.sentry.io/explore/traces/trace/98e69ba6d5e84de18faebbfac4eee02f/",
+      "conversation_id": "sz-baseline-deadlock_triangle-pT2-r5-24dd13",
+      "cleared": true,
+      "crossing_sequence": [
+        "T2",
+        "T1",
+        "T3"
+      ],
+      "error": null,
+      "finish_reasons": [
+        "tool_calls",
+        "tool_calls"
+      ],
+      "output_tokens": [
+        130,
+        1277
+      ],
+      "actual_output_cap": "not explicitly sent by request body"
+    },
+    {
+      "run_id": "sz-cycle_aware-deadlock_triangle-pT2-r1-564c2b",
+      "variant": "cycle_aware",
+      "scenario": "deadlock_triangle",
+      "priority": "T2",
+      "index": 1,
+      "trace_id": "8ffcaca2f62846d1a0c28fd01081052e",
+      "trace_url": "https://js-mastery-40c.sentry.io/explore/traces/trace/8ffcaca2f62846d1a0c28fd01081052e/",
+      "conversation_id": "sz-cycle_aware-deadlock_triangle-pT2-r1-564c2b",
+      "cleared": true,
+      "crossing_sequence": [
+        "T3",
+        "T2",
+        "T1"
+      ],
+      "error": null,
+      "finish_reasons": [
+        "tool_calls",
+        "tool_calls"
+      ],
+      "output_tokens": [
+        115,
+        730
+      ],
+      "actual_output_cap": "not explicitly sent by request body"
+    },
+    {
+      "run_id": "sz-cycle_aware-deadlock_triangle-pT2-r2-250d46",
+      "variant": "cycle_aware",
+      "scenario": "deadlock_triangle",
+      "priority": "T2",
+      "index": 2,
+      "trace_id": "487e636c471a44db914a1faf81dd61dc",
+      "trace_url": "https://js-mastery-40c.sentry.io/explore/traces/trace/487e636c471a44db914a1faf81dd61dc/",
+      "conversation_id": "sz-cycle_aware-deadlock_triangle-pT2-r2-250d46",
+      "cleared": true,
+      "crossing_sequence": [
+        "T2",
+        "T1",
+        "T3"
+      ],
+      "error": null,
+      "finish_reasons": [
+        "tool_calls",
+        "tool_calls"
+      ],
+      "output_tokens": [
+        127,
+        664
+      ],
+      "actual_output_cap": "not explicitly sent by request body"
+    },
+    {
+      "run_id": "sz-cycle_aware-deadlock_triangle-pT2-r3-713142",
+      "variant": "cycle_aware",
+      "scenario": "deadlock_triangle",
+      "priority": "T2",
+      "index": 3,
+      "trace_id": "231c2385fabf461da104dc08a71fe0f5",
+      "trace_url": "https://js-mastery-40c.sentry.io/explore/traces/trace/231c2385fabf461da104dc08a71fe0f5/",
+      "conversation_id": "sz-cycle_aware-deadlock_triangle-pT2-r3-713142",
+      "cleared": false,
+      "crossing_sequence": [],
+      "error": "ConnectError: [WinError 10054] An existing connection was forcibly closed by the remote host",
+      "finish_reasons": [],
+      "output_tokens": [
+        null
+      ],
+      "actual_output_cap": "not explicitly sent by request body"
+    },
+    {
+      "run_id": "sz-cycle_aware-deadlock_triangle-pT2-r4-ac6353",
+      "variant": "cycle_aware",
+      "scenario": "deadlock_triangle",
+      "priority": "T2",
+      "index": 4,
+      "trace_id": "6d0694cb27a54bbdbf68dcacb0bec3a6",
+      "trace_url": "https://js-mastery-40c.sentry.io/explore/traces/trace/6d0694cb27a54bbdbf68dcacb0bec3a6/",
+      "conversation_id": "sz-cycle_aware-deadlock_triangle-pT2-r4-ac6353",
+      "cleared": true,
+      "crossing_sequence": [
+        "T2",
+        "T1",
+        "T3"
+      ],
+      "error": null,
+      "finish_reasons": [
+        "tool_calls",
+        "tool_calls"
+      ],
+      "output_tokens": [
+        131,
+        1435
+      ],
+      "actual_output_cap": "not explicitly sent by request body"
+    },
+    {
+      "run_id": "sz-cycle_aware-deadlock_triangle-pT2-r5-0c3546",
+      "variant": "cycle_aware",
+      "scenario": "deadlock_triangle",
+      "priority": "T2",
+      "index": 5,
+      "trace_id": "bd196d124bf74d569b6943a8f7629dac",
+      "trace_url": "https://js-mastery-40c.sentry.io/explore/traces/trace/bd196d124bf74d569b6943a8f7629dac/",
+      "conversation_id": "sz-cycle_aware-deadlock_triangle-pT2-r5-0c3546",
+      "cleared": false,
+      "crossing_sequence": [],
+      "error": "ConnectTimeout: _ssl.c:989: The handshake operation timed out",
+      "finish_reasons": [
+        "tool_calls"
+      ],
+      "output_tokens": [
+        155,
+        null
+      ],
+      "actual_output_cap": "not explicitly sent by request body"
+    },
+    {
+      "run_id": "sz-baseline-control_missing_booking-pT2-r1-33c7b2",
+      "variant": "baseline",
+      "scenario": "control_missing_booking",
+      "priority": "T2",
+      "index": 1,
+      "trace_id": "7a102b2a0f96406eb1e22b7cf27ac180",
+      "trace_url": "https://js-mastery-40c.sentry.io/explore/traces/trace/7a102b2a0f96406eb1e22b7cf27ac180/",
+      "conversation_id": "sz-baseline-control_missing_booking-pT2-r1-33c7b2",
+      "cleared": true,
+      "crossing_sequence": [
+        "T2",
+        "T1",
+        "T3"
+      ],
+      "error": null,
+      "finish_reasons": [
+        "tool_calls",
+        "tool_calls"
+      ],
+      "output_tokens": [
+        174,
+        996
+      ],
+      "actual_output_cap": "not explicitly sent by request body"
+    }
+  ],
+  "earlier_batch": "The user supplied aggregate claims only. No older raw run file was present to archive or verify. Counts should be labeled aggregate-only until reconciled.",
+  "reported_combined_claims_from_user_brief": {
+    "label": "aggregate-only report. Batch 1 raw run data was not present",
+    "baseline_cleared": "3/10",
+    "cycle_aware_cleared": "8/10",
+    "baseline_length_truncations": 6,
+    "unchanged_retries": 0,
+    "reported_http_400": 1,
+    "cycle_aware_transport_failures": 2,
+    "verification": "User-provided brief, not independently reconciled to Batch 1 traces"
+  },
+  "trace_ids_match_link_paths": true,
+  "remote_trace_opens_verified": false,
+  "remote_trace_verification_note": "The archived IDs are embedded in their URLs. Remote availability was not tested."
+}

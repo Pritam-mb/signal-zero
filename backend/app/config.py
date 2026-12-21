@@ -45,6 +45,8 @@ class Settings:
     price_output_per_1m: float
     max_decisions: int
     results_dir: Path
+    llm_max_output_tokens: int | None = None
+    llm_reasoning_effort: str | None = None
 
 
 def get_settings() -> Settings:
@@ -102,6 +104,16 @@ def get_settings() -> Settings:
         price_output_per_1m=p_out,
         max_decisions=int(os.getenv("MAX_DECISIONS", "6")),
         results_dir=_BACKEND_DIR / "results",
+        llm_max_output_tokens=(
+            int(os.environ["LLM_MAX_OUTPUT_TOKENS"])
+            if os.getenv("LLM_MAX_OUTPUT_TOKENS", "").strip()
+            else None
+        ),
+        llm_reasoning_effort=(
+            os.environ["LLM_REASONING_EFFORT"].strip()
+            if os.getenv("LLM_REASONING_EFFORT", "").strip()
+            else None
+        ),
     )
 
 

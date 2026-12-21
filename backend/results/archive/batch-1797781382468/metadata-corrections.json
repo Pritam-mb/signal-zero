@@ -1,0 +1,11 @@
+{
+  "applies_to": "batch-1797781382468",
+  "source_revision": "394d2ef05767c0233840f6f5d0012ff353393769",
+  "supersedes": [
+    "manifest.json:prompt_version",
+    "manifest.json:tool_schema_version"
+  ],
+  "correction_reason": "The archived manifest duplicated the agent source hash in both fields. These values were recalculated from the prompt and tool definitions at the recorded source revision; experiment.json is unchanged.",
+  "prompt_version": "sha256:545f0137b2f371dfe6e25056b321bd74db9c75f3981fe6145733138ecc05576d",
+  "tool_schema_version": "sha256:b8deb9254e4c418b7291d60a31d83a9077926e90632fb5ada27d8d3386a3a8e8"
+}

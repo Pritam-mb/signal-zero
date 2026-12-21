@@ -1,7 +1,7 @@
 export type SectionId = 'A' | 'B' | 'C';
 export type TrainId = 'T1' | 'T2' | 'T3';
 export type ScenarioId = 'deadlock_triangle' | 'control_missing_booking' | 'empty';
-export type ObservationMode = 'baseline' | 'cycle_aware';
+export type ObservationMode = 'baseline' | 'edges_only' | 'cycle_aware';
 
 export interface SectionState {
   section_id: SectionId;

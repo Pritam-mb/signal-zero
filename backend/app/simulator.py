@@ -20,7 +20,7 @@ from typing import Any, Literal
 SectionId = Literal["A", "B", "C"]
 TrainId = Literal["T1", "T2", "T3"]
 ScenarioId = Literal["deadlock_triangle", "control_missing_booking", "empty"]
-ObservationMode = Literal["baseline", "cycle_aware"]
+ObservationMode = Literal["baseline", "edges_only", "cycle_aware"]
 
 SECTIONS: tuple[SectionId, ...] = ("A", "B", "C")
 SCAN_ORDER: tuple[TrainId, ...] = ("T1", "T2", "T3")
@@ -345,7 +345,8 @@ class JunctionSimulator:
 
         IMPORTANT EXPERIMENT INVARIANT:
         - 'baseline' returns per-train booking results only.
-        - 'cycle_aware' adds ONLY the explicit cycle and who-blocks-whom graph.
+        - 'edges_only' adds only the raw who-waits-for-whom edges.
+        - 'cycle_aware' adds the cycle classification and summary.
         """
         trains_payload = []
         for tid in SCAN_ORDER:
@@ -379,7 +380,9 @@ class JunctionSimulator:
             "trains": trains_payload,
         }
 
-        if mode == "cycle_aware":
+        if mode == "edges_only":
+            obs["wait_for_edges"] = self.detect_cycle()["wait_for_edges"]
+        elif mode == "cycle_aware":
             obs["deadlock_analysis"] = self.detect_cycle()
 
         return obs

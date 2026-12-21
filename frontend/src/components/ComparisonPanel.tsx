@@ -136,7 +136,7 @@ function Ledger({ experiment, inspect, hover, setHover }: {
   </>;
 }
 
-function OutputStrip({ experiment,hover,setHover }: { experiment: ExperimentResult; hover:string|null; setHover:(id:string|null)=>void }) {
+function OutputStrip({ experiment,hover,setHover,inspect }: { experiment: ExperimentResult; hover:string|null; setHover:(id:string|null)=>void; inspect:(run:AgentRunResult,spanId?:string)=>void }) {
   const runs = [...experiment.baseline_runs, ...experiment.cycle_aware_runs];
   const samples = runs.map(run => {
     const calls = run.trace.spans.filter(s => s.op === 'gen_ai.chat');
@@ -147,14 +147,15 @@ function OutputStrip({ experiment,hover,setHover }: { experiment: ExperimentResu
   const y = (value: number) => 104 - 64 * value / scale;
   const width = runs.length * 80 + 20;
   return <section className="chart-card token-strip"><h3>Peak output per model call</h3>
-    <p>Dashed line at the 2,048-token limit. A red cap marks a length truncation. A dash indicates missing usage.</p>
+    <p>Dashed reference at 2,048 observed tokens. Archived requests omit a configured cap. Red marks identify length finishes.</p>
     <div className="timetable-scroll"><svg viewBox={`0 0 ${width} 132`} role="img" aria-label="Peak reported output tokens by run">
       <line x1="0" x2={width} y1={y(2048)} y2={y(2048)} stroke="var(--red)" strokeDasharray="4 5"/>
       {samples.map((sample,i) => {
         const x = 48 + 80 * i;
         const top = y(sample.peak ?? 0);
         const label=i<experiment.baseline_runs.length?experiment.summary.baseline.label:experiment.summary.cycle_aware.label;
-        return <g key={runs[i].run_id} tabIndex={0} className={hover && hover!==label?'dim':''} onFocus={()=>setHover(label)} onBlur={()=>setHover(null)} onMouseEnter={()=>setHover(label)} onMouseLeave={()=>setHover(null)}>
+        const peakSpan=runs[i].trace.spans.filter(sp=>sp.op==='gen_ai.chat' && typeof sp.attributes['gen_ai.usage.output_tokens']==='number').sort((a,b)=>Number(b.attributes['gen_ai.usage.output_tokens'])-Number(a.attributes['gen_ai.usage.output_tokens']))[0];
+        return <g key={runs[i].run_id} tabIndex={0} role="button" aria-label={`Inspect run ${runs[i].run_index}, ${sample.peak ?? 'unknown'} output tokens`} className={hover && hover!==label?'dim':''} onClick={()=>inspect(runs[i],peakSpan?.span_id)} onKeyDown={e=>{if(e.key==='Enter')inspect(runs[i],peakSpan?.span_id)}} onFocus={()=>setHover(label)} onBlur={()=>setHover(null)} onMouseEnter={()=>setHover(label)} onMouseLeave={()=>setHover(null)}>
           <path d={`M${x} 104V${top}`} stroke={i < experiment.baseline_runs.length ? 'var(--muted)' : 'var(--text)'} strokeWidth="8"/>
           {sample.length && <path d={`M${x-4} ${top}h8`} stroke="var(--red)" strokeWidth="3"/>}
           <text x={x} y={top-10}>{sample.peak ?? '—'}</text>
@@ -347,6 +348,13 @@ export const ComparisonPanel: React.FC<Props> = ({
           </button>
         </div>
         <div className="panel-body">
+          <section className="reported-aggregate">
+            <div><span className="control-label">Reported combined batches</span><small>Batch 1 raw records were unavailable. Aggregate figures below are taken from the supplied brief.</small></div>
+            <div><span>Baseline</span><strong>3/10</strong><small>30%</small></div>
+            <div><span>Cycle-aware</span><strong>8/10</strong><small>80%</small></div>
+            <div><span>Observed difference</span><strong>+50 pp</strong><small>10 starts per mode</small></div>
+            <div><span>Failures retained</span><strong>6 length · 1 HTTP 400</strong><small>2 cycle-aware transport faults</small></div>
+          </section>
           {!experiment || !insights ? (
             <div className="empty-state">
               No saved experiment results yet. Click <strong>Run 5× Experiment</strong> above (or
@@ -412,6 +420,29 @@ export const ComparisonPanel: React.FC<Props> = ({
                 </div>
               </div>
 
+              <div className="quality-grid" aria-label="Priority service quality">
+                {([
+                  {label:'Baseline',runs:experiment.baseline_runs},
+                  {label:'Cycle-aware',runs:experiment.cycle_aware_runs},
+                  {label:'Control',runs:[experiment.control_run]},
+                ] as {label:string;runs:AgentRunResult[]}[]).map(({label,runs})=>{
+                  const cleared=runs.filter(r=>r.all_completed);
+                  const first=cleared.filter(r=>r.priority_crossing_position===1).length;
+                  const tokens=cleared.reduce((sum,r)=>sum+r.tokens_total,0);
+                  const cost=cleared.reduce((sum,r)=>sum+r.estimated_cost_usd,0);
+                  const requests=runs.flatMap(r=>r.trace.spans.filter(s=>s.op==='gen_ai.chat'));
+                  const latency=requests.length?requests.reduce((sum,s)=>sum+s.duration_ms,0)/requests.length:null;
+                  const unnecessary=label==='Control'?runs.flatMap(r=>r.tool_history).filter(t=>t.tool==='yield_tentative').length:null;
+                  return <section key={label} className="quality-cell"><h3>{label}</h3>
+                    <p><strong>{first}/{runs.length}</strong> priority-first / starts</p>
+                    <p><strong>{cleared.length?Math.round(first/cleared.length*100):'—'}%</strong> priority-first / cleared</p>
+                    <p><strong>{cleared.length?Math.round(tokens/cleared.length):'—'}</strong> tokens / successful resolution</p>
+                    <p><strong>{cleared.length?'$'+(cost/cleared.length).toFixed(6):'—'}</strong> cost / successful resolution</p>
+                    <p><strong>{latency===null?'—':latency.toFixed(0)+' ms'}</strong> mean model-request latency</p>
+                    {unnecessary!==null && <p><strong>{unnecessary}</strong> control yields</p>}
+                    <p><strong>Unknown</strong> output budget utilization <small>cap absent from archived request</small></p>
+                  </section>;
+                })}</div>
               <Ledger experiment={experiment} inspect={onInspectTrace} hover={hover} setHover={setHover}/>
               <div className="callout" style={{ marginBottom: 14 }}>
                 Model: <code>{experiment.model}</code> ({experiment.provider}) · Priority:{' '}
@@ -420,7 +451,7 @@ export const ComparisonPanel: React.FC<Props> = ({
                 first, then priority delay, then estimated model cost.
               </div>
 
-              <OutputStrip experiment={experiment} hover={hover} setHover={setHover}/>
+              <OutputStrip experiment={experiment} hover={hover} setHover={setHover} inspect={onInspectTrace}/>
               {/* Side-by-Side Comparison Replay */}
               <div style={{ marginTop: 20 }}>
                 <div className="control-bar" style={{ justifyContent: 'space-between' }}>

@@ -137,11 +137,11 @@ def _execute_tool_call(
         return {
             "ok": True,
             "action": "inspect_junction()",
-            "result": (
-                "observed_cycle_graph"
-                if observation_mode == "cycle_aware"
-                else "observed_per_train"
-            ),
+            "result": {
+                "baseline": "observed_per_train",
+                "edges_only": "observed_wait_for_edges",
+                "cycle_aware": "observed_cycle_graph",
+            }[observation_mode],
             "state_changed": False,
             "state_version": sim.state_version,
             "prev_state_version": sim.state_version,
@@ -197,6 +197,38 @@ def _message_to_dict(msg: dict[str, Any]) -> dict[str, Any]:
     return out
 
 
+def _is_valid_tool_call(call: dict[str, Any]) -> bool:
+    function = call.get("function")
+    if not isinstance(function, dict):
+        return False
+    name = function.get("name")
+    definition = next(
+        (tool["function"] for tool in TOOL_DEFINITIONS if tool["function"]["name"] == name),
+        None,
+    )
+    if definition is None:
+        return False
+    try:
+        arguments = json.loads(function.get("arguments") or "{}")
+    except (TypeError, json.JSONDecodeError):
+        return False
+    if not isinstance(arguments, dict):
+        return False
+    required = definition["parameters"].get("required", [])
+    if any(key not in arguments for key in required):
+        return False
+    if name in {"retry_request", "yield_tentative"}:
+        return arguments.get("train_id") in {"T1", "T2", "T3"}
+    return True
+
+
+def _request_error_type(exc: Exception) -> str:
+    message = str(exc)
+    if message.startswith("LLM API HTTP "):
+        return message.split(":", 1)[0].replace("LLM API HTTP ", "HTTP ")
+    return type(exc).__name__
+
+
 def _call_chat_completions(
     cfg: Settings,
     messages: list[dict[str, Any]],
@@ -213,6 +245,10 @@ def _call_chat_completions(
         "tool_choice": "auto",
         "temperature": cfg.llm_temperature,
     }
+    if cfg.llm_max_output_tokens is not None:
+        body["max_tokens"] = cfg.llm_max_output_tokens
+    if cfg.llm_reasoning_effort is not None:
+        body["reasoning_effort"] = cfg.llm_reasoning_effort
     with httpx.Client(timeout=cfg.llm_timeout_s) as http_client:
         r = http_client.post(url, headers=headers, json=body)
         if r.status_code >= 400:
@@ -253,6 +289,7 @@ def run_dispatcher_agent(
     duplicate_calls_same_state = 0
     seen_mutating_on_version: set[tuple[str, str, int]] = set()
     tool_history: list[dict[str, Any]] = []
+    requests: list[dict[str, Any]] = []
     final_assistant_text = ""
     error_message: str | None = None
 
@@ -291,15 +328,42 @@ def run_dispatcher_agent(
                         "gen_ai.provider.name": cfg.llm_provider,
                         "gen_ai.request.model": cfg.llm_model,
                         "gen_ai.request.temperature": cfg.llm_temperature,
+                        "signal_zero.reasoning_effort": cfg.llm_reasoning_effort,
                         "gen_ai.agent.name": "signal_zero_dispatcher",
                         "gen_ai.system_instructions": SYSTEM_INSTRUCTIONS,
                         "gen_ai.tool.definitions": serialize_for_span(TOOL_DEFINITIONS),
                         "gen_ai.input.messages": serialize_for_span(messages),
                         "signal_zero.turn": turn,
                         "signal_zero.state_version": sim.state_version,
+                        "signal_zero.requested_output_cap": cfg.llm_max_output_tokens,
                     },
                 ) as chat_span:
-                    resp = _call_chat_completions(cfg, messages)
+                    request_started = time.perf_counter()
+                    try:
+                        resp = _call_chat_completions(cfg, messages)
+                    except Exception as exc:
+                        error_type = _request_error_type(exc)
+                        request_ms = round((time.perf_counter() - request_started) * 1000, 2)
+                        requests.append({
+                            "decision_index": turn,
+                            "observation_state_version": sim.state_version,
+                            "finish_reason": None,
+                            "input_tokens": None,
+                            "output_tokens": None,
+                            "reasoning_tokens": None,
+                            "requested_output_cap": cfg.llm_max_output_tokens,
+                            "valid_tool_calls": None,
+                            "elapsed_ms": request_ms,
+                            "error_type": error_type,
+                        })
+                        chat_span.set_data("signal_zero.request_elapsed_ms", request_ms)
+                        chat_span.set_data("error.type", error_type)
+                        if error_type.startswith("HTTP "):
+                            chat_span.set_data(
+                                "signal_zero.http_status_code",
+                                int(error_type.removeprefix("HTTP ")),
+                            )
+                        raise
                     in_tok, out_tok, tot_tok = _extract_usage(resp)
                     total_in_tokens += in_tok
                     total_out_tokens += out_tok
@@ -331,6 +395,24 @@ def run_dispatcher_agent(
                         final_assistant_text = str(assistant_dict["content"])
                     if assistant_dict.get("tool_calls"):
                         tool_calls_to_run = assistant_dict["tool_calls"]
+                    requests.append({
+                        "decision_index": turn,
+                        "observation_state_version": sim.state_version,
+                        "finish_reason": finish_reason,
+                        "input_tokens": in_tok,
+                        "output_tokens": out_tok,
+                        "reasoning_tokens": (
+                            resp.get("usage", {}).get("completion_tokens_details", {}).get("reasoning_tokens")
+                            if isinstance(resp.get("usage"), dict) else None
+                        ),
+                        "requested_output_cap": cfg.llm_max_output_tokens,
+                        "valid_tool_calls": sum(1 for call in tool_calls_to_run if _is_valid_tool_call(call)),
+                        "elapsed_ms": round((time.perf_counter() - request_started) * 1000, 2),
+                        "error_type": None,
+                    })
+                    chat_span.set_data("signal_zero.request_elapsed_ms", requests[-1]["elapsed_ms"])
+                    chat_span.set_data("signal_zero.valid_tool_call_count", requests[-1]["valid_tool_calls"])
+                    chat_span.set_data("signal_zero.reasoning_tokens", requests[-1]["reasoning_tokens"])
 
                 messages.append(assistant_dict)
 
@@ -492,6 +574,9 @@ def run_dispatcher_agent(
         "run_index": run_index,
         "model": cfg.llm_model,
         "provider": cfg.llm_provider,
+        "temperature": cfg.llm_temperature,
+        "requested_output_cap": cfg.llm_max_output_tokens,
+        "reasoning_effort": cfg.llm_reasoning_effort,
         "prompt": user_prompt,
         "max_decisions": cfg.max_decisions,
         "all_completed": final_state["all_completed"],
@@ -512,6 +597,7 @@ def run_dispatcher_agent(
         "final_message": final_assistant_text,
         "error": error_message,
         "tool_history": tool_history,
+        "model_requests": requests,
         "trace": recorder.to_dict(),
         "final_state": final_state,
     }
@@ -528,6 +614,11 @@ def summarize_runs(runs: list[dict[str, Any]], label: str) -> dict[str, Any]:
     total_dups = sum(int(r.get("duplicate_calls_same_state", 0)) for r in runs)
     total_tokens = sum(int(r.get("tokens_total", 0)) for r in runs)
     total_cost = round(sum(float(r.get("estimated_cost_usd", 0.0)) for r in runs), 8)
+    request_samples = [
+        request for run in runs for request in run.get("model_requests", [])
+        if request.get("requested_output_cap") is not None
+        and request.get("output_tokens") is not None
+    ]
     avg_wall_ms = round(sum(float(r.get("wall_time_ms", 0.0)) for r in runs) / n, 1)
     avg_decisions = round(sum(int(r.get("decisions_used", 0)) for r in runs) / n, 2)
     return {
@@ -545,6 +636,26 @@ def summarize_runs(runs: list[dict[str, Any]], label: str) -> dict[str, Any]:
         "total_cost_usd": total_cost,
         "avg_cost_usd": round(total_cost / n, 8),
         "avg_wall_time_ms": avg_wall_ms,
+        "priority_first_successes": sum(
+            1 for r in runs if r.get("all_completed") and r.get("priority_crossing_position") == 1
+        ),
+        "priority_first_rate_per_start": round(sum(
+            1 for r in runs if r.get("all_completed") and r.get("priority_crossing_position") == 1
+        ) / n, 3),
+        "priority_first_rate_per_clear": round(sum(
+            1 for r in runs if r.get("all_completed") and r.get("priority_crossing_position") == 1
+        ) / completed, 3) if completed else None,
+        "tokens_per_success": round(total_tokens / completed, 1) if completed else None,
+        "cost_per_success_usd": round(total_cost / completed, 8) if completed else None,
+        "output_budget_utilization": (
+            round(
+                sum(int(request["output_tokens"]) for request in request_samples)
+                / sum(int(request["requested_output_cap"]) for request in request_samples),
+                3,
+            )
+            if request_samples and sum(int(request["requested_output_cap"]) for request in request_samples) > 0
+            else None
+        ),
     }
 
 
@@ -614,6 +725,9 @@ def run_full_experiment(
         "created_at_epoch_ms": round(time.time() * 1000.0),
         "model": cfg.llm_model,
         "provider": cfg.llm_provider,
+        "temperature": cfg.llm_temperature,
+        "requested_output_cap": cfg.llm_max_output_tokens,
+        "reasoning_effort": cfg.llm_reasoning_effort,
         "priority_train": priority_train,
         "runs_per_variant": runs_per_variant,
         "max_decisions": cfg.max_decisions,

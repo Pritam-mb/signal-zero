@@ -8,6 +8,9 @@ interface Props {
 }
 
 function spanFlag(span: CapturedSpan): { label: string; anomaly: boolean } | null {
+  if (span.attributes['signal_zero.http_status_code'] !== undefined) {
+    return { label: `HTTP ${span.attributes['signal_zero.http_status_code']}`, anomaly: true };
+  }
   if (span.attributes['signal_zero.retry_unchanged_state'] === true) {
     return { label: 'RETRY UNCHANGED', anomaly: true };
   }
