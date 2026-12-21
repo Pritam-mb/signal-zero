@@ -1,0 +1,683 @@
+{
+  "verification_method": "per-trace query trace:<id> on dataset=spans",
+  "batches": {
+    "batch-1797781382468": {
+      "confirmed": 9,
+      "total": 11,
+      "details": [
+        {
+          "run_id": "sz-baseline-deadlock_triangle-pT2-r1-298925",
+          "variant": "baseline",
+          "priority": "T2",
+          "trace_id": "27fc11ba54c8470da44d0e3c7c5ca2b8",
+          "in_sentry": true,
+          "total_spans": 6,
+          "span_ops": {
+            "gen_ai.chat": 2,
+            "gen_ai.invoke_agent": 1,
+            "http.client": 2,
+            "gen_ai.execute_tool": 1
+          },
+          "root_in_tok": 1165,
+          "root_out_tok": 2180,
+          "chat_finishes": [
+            "[\"tool_calls\"]",
+            "[\"length\"]"
+          ],
+          "chat_caps": [
+            null,
+            null
+          ],
+          "chat_reasoning": [
+            null,
+            null
+          ],
+          "errors": []
+        },
+        {
+          "run_id": "sz-baseline-deadlock_triangle-pT2-r2-9d0ab5",
+          "variant": "baseline",
+          "priority": "T2",
+          "trace_id": "20e5cfaa88704704b6c74c93d9a79cf9",
+          "in_sentry": true,
+          "total_spans": 3,
+          "span_ops": {
+            "gen_ai.chat": 1,
+            "http.client": 1,
+            "gen_ai.invoke_agent": 1
+          },
+          "root_in_tok": 407,
+          "root_out_tok": 2048,
+          "chat_finishes": [
+            "[\"length\"]"
+          ],
+          "chat_caps": [
+            null
+          ],
+          "chat_reasoning": [
+            null
+          ],
+          "errors": []
+        },
+        {
+          "run_id": "sz-baseline-deadlock_triangle-pT2-r3-c870b3",
+          "variant": "baseline",
+          "priority": "T2",
+          "trace_id": "94deaf188b624570bfa363135c3f5706",
+          "in_sentry": true,
+          "total_spans": 7,
+          "span_ops": {
+            "gen_ai.chat": 2,
+            "gen_ai.invoke_agent": 1,
+            "http.client": 2,
+            "gen_ai.execute_tool": 2
+          },
+          "root_in_tok": 1165,
+          "root_out_tok": 1378,
+          "chat_finishes": [
+            "[\"tool_calls\"]",
+            "[\"tool_calls\"]"
+          ],
+          "chat_caps": [
+            null,
+            null
+          ],
+          "chat_reasoning": [
+            null,
+            null
+          ],
+          "errors": []
+        },
+        {
+          "run_id": "sz-baseline-deadlock_triangle-pT2-r4-3f604b",
+          "variant": "baseline",
+          "priority": "T2",
+          "trace_id": "fd890d12d10047418dbd98b9d33f9c27",
+          "in_sentry": true,
+          "total_spans": 6,
+          "span_ops": {
+            "gen_ai.invoke_agent": 1,
+            "gen_ai.chat": 2,
+            "http.client": 2,
+            "gen_ai.execute_tool": 1
+          },
+          "root_in_tok": 1165,
+          "root_out_tok": 2167,
+          "chat_finishes": [
+            "[\"tool_calls\"]",
+            "[\"length\"]"
+          ],
+          "chat_caps": [
+            null,
+            null
+          ],
+          "chat_reasoning": [
+            null,
+            null
+          ],
+          "errors": []
+        },
+        {
+          "run_id": "sz-baseline-deadlock_triangle-pT2-r5-24dd13",
+          "variant": "baseline",
+          "priority": "T2",
+          "trace_id": "98e69ba6d5e84de18faebbfac4eee02f",
+          "in_sentry": true,
+          "total_spans": 7,
+          "span_ops": {
+            "gen_ai.invoke_agent": 1,
+            "gen_ai.chat": 2,
+            "http.client": 2,
+            "gen_ai.execute_tool": 2
+          },
+          "root_in_tok": 1165,
+          "root_out_tok": 1407,
+          "chat_finishes": [
+            "[\"tool_calls\"]",
+            "[\"tool_calls\"]"
+          ],
+          "chat_caps": [
+            null,
+            null
+          ],
+          "chat_reasoning": [
+            null,
+            null
+          ],
+          "errors": []
+        },
+        {
+          "run_id": "sz-cycle_aware-deadlock_triangle-pT2-r1-564c2b",
+          "variant": "cycle_aware",
+          "priority": "T2",
+          "trace_id": "8ffcaca2f62846d1a0c28fd01081052e",
+          "in_sentry": true,
+          "total_spans": 7,
+          "span_ops": {
+            "http.client": 2,
+            "gen_ai.invoke_agent": 1,
+            "gen_ai.chat": 2,
+            "gen_ai.execute_tool": 2
+          },
+          "root_in_tok": 1328,
+          "root_out_tok": 845,
+          "chat_finishes": [
+            "[\"tool_calls\"]",
+            "[\"tool_calls\"]"
+          ],
+          "chat_caps": [
+            null,
+            null
+          ],
+          "chat_reasoning": [
+            null,
+            null
+          ],
+          "errors": []
+        },
+        {
+          "run_id": "sz-cycle_aware-deadlock_triangle-pT2-r2-250d46",
+          "variant": "cycle_aware",
+          "priority": "T2",
+          "trace_id": "487e636c471a44db914a1faf81dd61dc",
+          "in_sentry": true,
+          "total_spans": 7,
+          "span_ops": {
+            "gen_ai.chat": 2,
+            "gen_ai.invoke_agent": 1,
+            "http.client": 2,
+            "gen_ai.execute_tool": 2
+          },
+          "root_in_tok": 1328,
+          "root_out_tok": 791,
+          "chat_finishes": [
+            "[\"tool_calls\"]",
+            "[\"tool_calls\"]"
+          ],
+          "chat_caps": [
+            null,
+            null
+          ],
+          "chat_reasoning": [
+            null,
+            null
+          ],
+          "errors": []
+        },
+        {
+          "run_id": "sz-cycle_aware-deadlock_triangle-pT2-r3-713142",
+          "variant": "cycle_aware",
+          "priority": "T2",
+          "trace_id": "231c2385fabf461da104dc08a71fe0f5",
+          "in_sentry": true,
+          "total_spans": 3,
+          "span_ops": {
+            "gen_ai.chat": 1,
+            "gen_ai.invoke_agent": 1,
+            "http.client": 1
+          },
+          "root_in_tok": 0,
+          "root_out_tok": 0,
+          "chat_finishes": [
+            null
+          ],
+          "chat_caps": [
+            null
+          ],
+          "chat_reasoning": [
+            null
+          ],
+          "errors": [
+            "ConnectError"
+          ]
+        },
+        {
+          "run_id": "sz-cycle_aware-deadlock_triangle-pT2-r4-ac6353",
+          "variant": "cycle_aware",
+          "priority": "T2",
+          "trace_id": "6d0694cb27a54bbdbf68dcacb0bec3a6",
+          "in_sentry": true,
+          "total_spans": 7,
+          "span_ops": {
+            "http.client": 2,
+            "gen_ai.chat": 2,
+            "gen_ai.invoke_agent": 1,
+            "gen_ai.execute_tool": 2
+          },
+          "root_in_tok": 1328,
+          "root_out_tok": 1566,
+          "chat_finishes": [
+            "[\"tool_calls\"]",
+            "[\"tool_calls\"]"
+          ],
+          "chat_caps": [
+            null,
+            null
+          ],
+          "chat_reasoning": [
+            null,
+            null
+          ],
+          "errors": []
+        },
+        {
+          "run_id": "sz-cycle_aware-deadlock_triangle-pT2-r5-0c3546",
+          "variant": "cycle_aware",
+          "priority": "T2",
+          "trace_id": "bd196d124bf74d569b6943a8f7629dac",
+          "in_sentry": false,
+          "total_spans": 0,
+          "span_ops": {},
+          "root_in_tok": null,
+          "root_out_tok": null,
+          "chat_finishes": [],
+          "chat_caps": [],
+          "chat_reasoning": [],
+          "errors": []
+        },
+        {
+          "run_id": "sz-baseline-control_missing_booking-pT2-r1-33c7b2",
+          "variant": "baseline",
+          "priority": "T2",
+          "trace_id": "7a102b2a0f96406eb1e22b7cf27ac180",
+          "in_sentry": false,
+          "total_spans": 0,
+          "span_ops": {},
+          "root_in_tok": null,
+          "root_out_tok": null,
+          "chat_finishes": [],
+          "chat_caps": [],
+          "chat_reasoning": [],
+          "errors": []
+        }
+      ]
+    },
+    "followup-1797889252910": {
+      "confirmed": 9,
+      "total": 9,
+      "details": [
+        {
+          "run_id": "sz-baseline-deadlock_triangle-pT1-r1-d4c282",
+          "variant": "baseline",
+          "priority": "T1",
+          "trace_id": "9da8a7911f2543ff92171589858193f6",
+          "in_sentry": true,
+          "total_spans": 7,
+          "span_ops": {
+            "gen_ai.invoke_agent": 1,
+            "gen_ai.chat": 2,
+            "gen_ai.execute_tool": 2,
+            "http.client": 2
+          },
+          "root_in_tok": 1165,
+          "root_out_tok": 1774,
+          "chat_finishes": [
+            "[\"tool_calls\"]",
+            "[\"tool_calls\"]"
+          ],
+          "chat_caps": [
+            "None",
+            "None"
+          ],
+          "chat_reasoning": [
+            null,
+            null
+          ],
+          "errors": []
+        },
+        {
+          "run_id": "sz-edges_only-deadlock_triangle-pT1-r2-e2a9bb",
+          "variant": "edges_only",
+          "priority": "T1",
+          "trace_id": "1619705b7c5e4ff785a465f888bc0dce",
+          "in_sentry": true,
+          "total_spans": 7,
+          "span_ops": {
+            "gen_ai.chat": 2,
+            "gen_ai.invoke_agent": 1,
+            "http.client": 2,
+            "gen_ai.execute_tool": 2
+          },
+          "root_in_tok": 1241,
+          "root_out_tok": 872,
+          "chat_finishes": [
+            "[\"tool_calls\"]",
+            "[\"tool_calls\"]"
+          ],
+          "chat_caps": [
+            "None",
+            "None"
+          ],
+          "chat_reasoning": [
+            null,
+            null
+          ],
+          "errors": []
+        },
+        {
+          "run_id": "sz-cycle_aware-deadlock_triangle-pT1-r3-b77351",
+          "variant": "cycle_aware",
+          "priority": "T1",
+          "trace_id": "e11d8acdb12848eaa1c8c217d09c0807",
+          "in_sentry": true,
+          "total_spans": 3,
+          "span_ops": {
+            "gen_ai.invoke_agent": 1,
+            "gen_ai.chat": 1,
+            "http.client": 1
+          },
+          "root_in_tok": 407,
+          "root_out_tok": 2048,
+          "chat_finishes": [
+            "[\"length\"]"
+          ],
+          "chat_caps": [
+            "None"
+          ],
+          "chat_reasoning": [
+            null
+          ],
+          "errors": []
+        },
+        {
+          "run_id": "sz-edges_only-deadlock_triangle-pT2-r4-f8f251",
+          "variant": "edges_only",
+          "priority": "T2",
+          "trace_id": "22c2ba9e15e64eb99cd87a93b2c17148",
+          "in_sentry": true,
+          "total_spans": 6,
+          "span_ops": {
+            "gen_ai.chat": 2,
+            "gen_ai.invoke_agent": 1,
+            "http.client": 2,
+            "gen_ai.execute_tool": 1
+          },
+          "root_in_tok": 407,
+          "root_out_tok": 272,
+          "chat_finishes": [
+            "[\"tool_calls\"]",
+            null
+          ],
+          "chat_caps": [
+            "None",
+            "None"
+          ],
+          "chat_reasoning": [
+            null,
+            null
+          ],
+          "errors": [
+            "RuntimeError"
+          ]
+        },
+        {
+          "run_id": "sz-cycle_aware-deadlock_triangle-pT2-r5-9185e6",
+          "variant": "cycle_aware",
+          "priority": "T2",
+          "trace_id": "5a96c0fd1248468688e74a750dcf9c6c",
+          "in_sentry": true,
+          "total_spans": 7,
+          "span_ops": {
+            "gen_ai.invoke_agent": 1,
+            "gen_ai.chat": 2,
+            "http.client": 2,
+            "gen_ai.execute_tool": 2
+          },
+          "root_in_tok": 1328,
+          "root_out_tok": 762,
+          "chat_finishes": [
+            "[\"tool_calls\"]",
+            "[\"tool_calls\"]"
+          ],
+          "chat_caps": [
+            "None",
+            "None"
+          ],
+          "chat_reasoning": [
+            null,
+            null
+          ],
+          "errors": []
+        },
+        {
+          "run_id": "sz-baseline-deadlock_triangle-pT2-r6-2d5f8f",
+          "variant": "baseline",
+          "priority": "T2",
+          "trace_id": "8c7a9d8253e546e4b66b372d2bf18c9f",
+          "in_sentry": true,
+          "total_spans": 6,
+          "span_ops": {
+            "gen_ai.invoke_agent": 1,
+            "gen_ai.chat": 2,
+            "http.client": 2,
+            "gen_ai.execute_tool": 1
+          },
+          "root_in_tok": 1165,
+          "root_out_tok": 2157,
+          "chat_finishes": [
+            "[\"tool_calls\"]",
+            "[\"length\"]"
+          ],
+          "chat_caps": [
+            "None",
+            "None"
+          ],
+          "chat_reasoning": [
+            null,
+            null
+          ],
+          "errors": []
+        },
+        {
+          "run_id": "sz-cycle_aware-deadlock_triangle-pT3-r7-cbc354",
+          "variant": "cycle_aware",
+          "priority": "T3",
+          "trace_id": "993b967fd40f4c8d9baeb6b058989b8f",
+          "in_sentry": true,
+          "total_spans": 3,
+          "span_ops": {
+            "gen_ai.invoke_agent": 1,
+            "gen_ai.chat": 1,
+            "http.client": 1
+          },
+          "root_in_tok": 407,
+          "root_out_tok": 2048,
+          "chat_finishes": [
+            "[\"length\"]"
+          ],
+          "chat_caps": [
+            "None"
+          ],
+          "chat_reasoning": [
+            null
+          ],
+          "errors": []
+        },
+        {
+          "run_id": "sz-baseline-deadlock_triangle-pT3-r8-a473ca",
+          "variant": "baseline",
+          "priority": "T3",
+          "trace_id": "2410885d51d94165ae0e6d195937988f",
+          "in_sentry": true,
+          "total_spans": 7,
+          "span_ops": {
+            "http.client": 2,
+            "gen_ai.invoke_agent": 1,
+            "gen_ai.chat": 2,
+            "gen_ai.execute_tool": 2
+          },
+          "root_in_tok": 1165,
+          "root_out_tok": 1815,
+          "chat_finishes": [
+            "[\"tool_calls\"]",
+            "[\"tool_calls\"]"
+          ],
+          "chat_caps": [
+            "None",
+            "None"
+          ],
+          "chat_reasoning": [
+            null,
+            null
+          ],
+          "errors": []
+        },
+        {
+          "run_id": "sz-edges_only-deadlock_triangle-pT3-r9-0f7665",
+          "variant": "edges_only",
+          "priority": "T3",
+          "trace_id": "1f32723e896b44cfa0267ecf8dc13c4d",
+          "in_sentry": true,
+          "total_spans": 6,
+          "span_ops": {
+            "http.client": 2,
+            "gen_ai.chat": 2,
+            "gen_ai.invoke_agent": 1,
+            "gen_ai.execute_tool": 1
+          },
+          "root_in_tok": 1241,
+          "root_out_tok": 2225,
+          "chat_finishes": [
+            "[\"tool_calls\"]",
+            "[\"length\"]"
+          ],
+          "chat_caps": [
+            "None",
+            "None"
+          ],
+          "chat_reasoning": [
+            null,
+            null
+          ],
+          "errors": []
+        }
+      ]
+    },
+    "followup-1797889418512": {
+      "confirmed": 4,
+      "total": 4,
+      "details": [
+        {
+          "run_id": "sz-baseline-deadlock_triangle-pT2-r1-319dcb",
+          "variant": "baseline",
+          "priority": "T2",
+          "trace_id": "36635d2dce6e4507a0611efb6cc43415",
+          "in_sentry": true,
+          "total_spans": 6,
+          "span_ops": {
+            "http.client": 2,
+            "gen_ai.invoke_agent": 1,
+            "gen_ai.chat": 2,
+            "gen_ai.execute_tool": 1
+          },
+          "root_in_tok": 407,
+          "root_out_tok": 175,
+          "chat_finishes": [
+            "[\"tool_calls\"]",
+            null
+          ],
+          "chat_caps": [
+            null,
+            null
+          ],
+          "chat_reasoning": [
+            null,
+            null
+          ],
+          "errors": [
+            "RuntimeError"
+          ]
+        },
+        {
+          "run_id": "sz-baseline-deadlock_triangle-pT2-r2-0b8a0e",
+          "variant": "baseline",
+          "priority": "T2",
+          "trace_id": "35eacfb59a2d45a1ae7a71e7a4cb9db9",
+          "in_sentry": true,
+          "total_spans": 7,
+          "span_ops": {
+            "gen_ai.invoke_agent": 1,
+            "gen_ai.chat": 2,
+            "gen_ai.execute_tool": 2,
+            "http.client": 2
+          },
+          "root_in_tok": 1165,
+          "root_out_tok": 1225,
+          "chat_finishes": [
+            "[\"tool_calls\"]",
+            "[\"tool_calls\"]"
+          ],
+          "chat_caps": [
+            null,
+            null
+          ],
+          "chat_reasoning": [
+            null,
+            null
+          ],
+          "errors": []
+        },
+        {
+          "run_id": "sz-cycle_aware-deadlock_triangle-pT2-r3-1f4a2f",
+          "variant": "cycle_aware",
+          "priority": "T2",
+          "trace_id": "3a0406f4b6f249a789f586e791ae9015",
+          "in_sentry": true,
+          "total_spans": 7,
+          "span_ops": {
+            "gen_ai.chat": 2,
+            "gen_ai.invoke_agent": 1,
+            "http.client": 2,
+            "gen_ai.execute_tool": 2
+          },
+          "root_in_tok": 1328,
+          "root_out_tok": 1322,
+          "chat_finishes": [
+            "[\"tool_calls\"]",
+            "[\"tool_calls\"]"
+          ],
+          "chat_caps": [
+            null,
+            null
+          ],
+          "chat_reasoning": [
+            null,
+            null
+          ],
+          "errors": []
+        },
+        {
+          "run_id": "sz-cycle_aware-deadlock_triangle-pT2-r4-21310f",
+          "variant": "cycle_aware",
+          "priority": "T2",
+          "trace_id": "67cf3e912f044967b64e8b559a4ed5a7",
+          "in_sentry": true,
+          "total_spans": 6,
+          "span_ops": {
+            "gen_ai.invoke_agent": 1,
+            "gen_ai.chat": 2,
+            "http.client": 2,
+            "gen_ai.execute_tool": 1
+          },
+          "root_in_tok": 407,
+          "root_out_tok": 160,
+          "chat_finishes": [
+            null,
+            "[\"tool_calls\"]"
+          ],
+          "chat_caps": [
+            null,
+            null
+          ],
+          "chat_reasoning": [
+            null,
+            null
+          ],
+          "errors": [
+            "RuntimeError"
+          ]
+        }
+      ]
+    }
+  }
+}
