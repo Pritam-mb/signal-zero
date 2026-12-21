@@ -191,7 +191,7 @@ export const JunctionDiagram: React.FC<Props> = ({
     <div>
       <div className={`junction-svg-wrap ${allDone ? 'cleared' : snapshot.deadlocked ? 'locked' : ''}`}>
         <div className="plate-caption"><span>Interlocking plan</span><span>Sections A—C</span></div>
-        <svg viewBox="0 26 640 410" width="100%" role="img" aria-label="Triangle railway junction A, B, C">
+        <svg viewBox="0 26 640 410" width="100%" role="img" aria-label={`Triangle railway junction. ${blockedEdges.map(e=>`${e.tid} holds ${e.fromSec} and requests ${e.toSec}, held by ${snapshot.sections[e.toSec].holder}`).join(". ")}`}>
           <defs><marker id={marker} markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M1 1l5 2.5L1 6" fill="none" stroke="var(--red)"/></marker></defs>
           <path d="M24 48h16m-8-8v16M600 48h16m-8-8v16M24 415h16m-8-8v16M600 415h16m-8-8v16" stroke="var(--strong)"/>
           {trainIds.map(id=>{const p=TRAIN_POS[id];return <line key={id} x1={p.x} y1={p.y} x2={p.entryX} y2={p.entryY} stroke="var(--muted)" strokeWidth="1"/>})}
@@ -206,7 +206,7 @@ export const JunctionDiagram: React.FC<Props> = ({
           })}
           {[...blockedEdges,...retiring.filter(e=>!blockedEdges.some(b=>b.tid===e.tid))].map(e=><g key={e.tid} className={retiring.includes(e)?'retract-request':''}>
             <path d={e.path} className="blocked-edge-anim" fill="none" stroke="var(--red)" strokeWidth="1.5" markerEnd={`url(#${marker})`}/>
-            <text x={e.lx} y={e.ly} className="request-label">REQ {e.toSec}</text></g>)}
+            <text x={e.lx} y={e.ly-5} className="request-label">REQ {e.toSec}</text><text x={e.lx} y={e.ly+7} className="request-detail">{e.tid} {e.fromSec} to {e.toSec} held by {snapshot.sections[e.toSec].holder}</text></g>)}
           <text x="320" y="217" className={snapshot.deadlocked?'aspect-red':allDone?'aspect-green':''}>{snapshot.deadlocked?'DEADLOCK CYCLE':allDone?'JUNCTION CLEARED':'SCAN ACTIVE'}</text>
           <text x="320" y="236" className="draft-note">{snapshot.deadlocked?'T1 → T2 → T3 → T1':snapshot.crossing_sequence.join(' → ')}</text>
           {trainIds.map(id=>{
