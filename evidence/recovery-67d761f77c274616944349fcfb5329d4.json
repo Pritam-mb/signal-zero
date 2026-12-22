@@ -1,0 +1,106 @@
+{
+  "replay_id": "67d761f77c274616944349fcfb5329d4",
+  "source_trace": "e11d8acdb12848eaa1c8c217d09c0807",
+  "trace": {
+    "trace_id": "545f142b187248879fee7f5656019062",
+    "conversation_id": "67d761f77c274616944349fcfb5329d4",
+    "sentry_cloud_enabled": true,
+    "sentry_trace_url": "https://js-mastery-40c.sentry.io/explore/traces/trace/545f142b187248879fee7f5656019062/",
+    "span_count": 4,
+    "spans": [
+      {
+        "trace_id": "545f142b187248879fee7f5656019062",
+        "span_id": "bc0ec3b09ba12c2f",
+        "parent_span_id": null,
+        "op": "signal_zero.recovery.evaluate",
+        "name": "Evaluate rule recovery",
+        "start_epoch_ms": 1797966604498.91,
+        "rel_start_ms": 16.25,
+        "duration_ms": 12.57,
+        "status": "ok",
+        "attributes": {
+          "sentry.op": "signal_zero.recovery.evaluate",
+          "signal_zero.source_trace_id": "e11d8acdb12848eaa1c8c217d09c0807",
+          "signal_zero.replay_id": "67d761f77c274616944349fcfb5329d4",
+          "signal_zero.source_run_id": "sz-cycle_aware-deadlock_triangle-pT1-r3-b77351",
+          "signal_zero.archive_id": "followup-1797889252910",
+          "signal_zero.recovery_trigger": "length_without_action",
+          "signal_zero.model_calls": 0,
+          "signal_zero.priority_train": "T1",
+          "signal_zero.assisted_success": true,
+          "signal_zero.selected_train": "T2"
+        }
+      },
+      {
+        "trace_id": "545f142b187248879fee7f5656019062",
+        "span_id": "8b793ef6a299129a",
+        "parent_span_id": "bc0ec3b09ba12c2f",
+        "op": "signal_zero.recovery.validate_state",
+        "name": "validate_state",
+        "start_epoch_ms": 1797966604498.91,
+        "rel_start_ms": 16.5,
+        "duration_ms": 0.12,
+        "status": "ok",
+        "attributes": {
+          "sentry.op": "signal_zero.recovery.validate_state"
+        }
+      },
+      {
+        "trace_id": "545f142b187248879fee7f5656019062",
+        "span_id": "a022c7d031f1fc9c",
+        "parent_span_id": "bc0ec3b09ba12c2f",
+        "op": "signal_zero.recovery.yield",
+        "name": "yield",
+        "start_epoch_ms": 1797966604509.92,
+        "rel_start_ms": 27.66,
+        "duration_ms": 0.44,
+        "status": "ok",
+        "attributes": {
+          "sentry.op": "signal_zero.recovery.yield",
+          "signal_zero.selected_train": "T2",
+          "signal_zero.state_version_before": 1,
+          "signal_zero.state_version_after": 6
+        }
+      },
+      {
+        "trace_id": "545f142b187248879fee7f5656019062",
+        "span_id": "b2f4ad29e2f5e742",
+        "parent_span_id": "bc0ec3b09ba12c2f",
+        "op": "signal_zero.recovery.verify",
+        "name": "verify",
+        "start_epoch_ms": 1797966604510.91,
+        "rel_start_ms": 28.6,
+        "duration_ms": 0.09,
+        "status": "ok",
+        "attributes": {
+          "sentry.op": "signal_zero.recovery.verify",
+          "signal_zero.express_rank": 1,
+          "signal_zero.crossing_order": [
+            "T1",
+            "T3",
+            "T2"
+          ],
+          "signal_zero.assisted_success": true
+        }
+      }
+    ]
+  },
+  "span": {
+    "op": "signal_zero.recovery.evaluate",
+    "span_id": "bc0ec3b09ba12c2f",
+    "duration_ms": 29.09670000008191
+  },
+  "target": "T2",
+  "model_success": false,
+  "assisted_success": true,
+  "additional_model_calls": 0,
+  "before_version": 1,
+  "after_version": 6,
+  "crossings": [
+    "T1",
+    "T3",
+    "T2"
+  ],
+  "express_rank": 1,
+  "cloud_confirmation": "unverified"
+}

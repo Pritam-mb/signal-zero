@@ -128,6 +128,11 @@ export interface ToolHistoryItem {
 }
 
 export interface AgentRunResult {
+  recovery?: {applied:boolean; assisted_success?:boolean; target?:TrainId};
+  cloud_verified?: boolean;
+  reasoning_effort?: string | null;
+  requested_output_cap?: number | null;
+  model_requests?: {decision_index:number; span_id?:string; finish_reason:string|null; output_tokens:number|null; reasoning_tokens:number|null; requested_output_cap:number|null; valid_tool_calls:number|null; error_type:string|null}[];
   run_id: string;
   variant: ObservationMode;
   scenario: ScenarioId;
@@ -220,6 +225,7 @@ export interface ObservationDiffResponse {
   state_version: number;
   baseline: Record<string, unknown>;
   cycle_aware: Record<string, unknown>;
+  edges_only?: Record<string,unknown>;
   added_field: string;
 }
 

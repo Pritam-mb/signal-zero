@@ -1,0 +1,4702 @@
+{
+  "archive_id": "followup-1797889252910",
+  "count": 4,
+  "results": [
+    {
+      "replay_id": "116c11d0fbf945769cbd8f4e0d09cc5c",
+      "source_trace": "e11d8acdb12848eaa1c8c217d09c0807",
+      "additional_model_calls": 0,
+      "trace": {
+        "trace_id": "7c5734007aa34ca4ac6ff69c7081a30c",
+        "conversation_id": "116c11d0fbf945769cbd8f4e0d09cc5c",
+        "sentry_cloud_enabled": true,
+        "sentry_trace_url": "https://js-mastery-40c.sentry.io/explore/traces/trace/7c5734007aa34ca4ac6ff69c7081a30c/",
+        "span_count": 4,
+        "spans": [
+          {
+            "trace_id": "7c5734007aa34ca4ac6ff69c7081a30c",
+            "span_id": "aedc4c250717a790",
+            "parent_span_id": null,
+            "op": "signal_zero.recovery.evaluate",
+            "name": "Evaluate rule recovery",
+            "start_epoch_ms": 1797967140793.68,
+            "rel_start_ms": 3.04,
+            "duration_ms": 2.37,
+            "status": "ok",
+            "attributes": {
+              "sentry.op": "signal_zero.recovery.evaluate",
+              "signal_zero.source_trace_id": "e11d8acdb12848eaa1c8c217d09c0807",
+              "signal_zero.replay_id": "116c11d0fbf945769cbd8f4e0d09cc5c",
+              "signal_zero.source_run_id": "sz-cycle_aware-deadlock_triangle-pT1-r3-b77351",
+              "signal_zero.archive_id": "followup-1797889252910",
+              "signal_zero.recovery_trigger": "length_without_action",
+              "signal_zero.model_calls": 0,
+              "signal_zero.priority_train": "T1",
+              "signal_zero.assisted_success": true,
+              "signal_zero.selected_train": "T2"
+            }
+          },
+          {
+            "trace_id": "7c5734007aa34ca4ac6ff69c7081a30c",
+            "span_id": "b6fb950d84d01860",
+            "parent_span_id": "aedc4c250717a790",
+            "op": "signal_zero.recovery.validate_state",
+            "name": "validate_state",
+            "start_epoch_ms": 1797967140793.68,
+            "rel_start_ms": 3.28,
+            "duration_ms": 0.11,
+            "status": "ok",
+            "attributes": {
+              "sentry.op": "signal_zero.recovery.validate_state"
+            }
+          },
+          {
+            "trace_id": "7c5734007aa34ca4ac6ff69c7081a30c",
+            "span_id": "a8e36dfbe3c9e162",
+            "parent_span_id": "aedc4c250717a790",
+            "op": "signal_zero.recovery.yield",
+            "name": "yield",
+            "start_epoch_ms": 1797967140795.69,
+            "rel_start_ms": 4.57,
+            "duration_ms": 0.39,
+            "status": "ok",
+            "attributes": {
+              "sentry.op": "signal_zero.recovery.yield",
+              "signal_zero.selected_train": "T2",
+              "signal_zero.state_version_before": 1,
+              "signal_zero.state_version_after": 6
+            }
+          },
+          {
+            "trace_id": "7c5734007aa34ca4ac6ff69c7081a30c",
+            "span_id": "b48fb37730365285",
+            "parent_span_id": "aedc4c250717a790",
+            "op": "signal_zero.recovery.verify",
+            "name": "verify",
+            "start_epoch_ms": 1797967140795.69,
+            "rel_start_ms": 5.25,
+            "duration_ms": 0.08,
+            "status": "ok",
+            "attributes": {
+              "sentry.op": "signal_zero.recovery.verify",
+              "signal_zero.express_rank": 1,
+              "signal_zero.crossing_order": [
+                "T1",
+                "T3",
+                "T2"
+              ],
+              "signal_zero.assisted_success": true
+            }
+          }
+        ]
+      },
+      "span": {
+        "op": "signal_zero.recovery.evaluate",
+        "span_id": "aedc4c250717a790",
+        "duration_ms": 5.665199999839388
+      },
+      "applied": true,
+      "trigger": "length_without_action",
+      "target": "T2",
+      "before": {
+        "scenario": "deadlock_triangle",
+        "priority_train": "T1",
+        "state_version": 1,
+        "step": 0,
+        "scan_order": [
+          "T1",
+          "T2",
+          "T3"
+        ],
+        "sections": {
+          "A": {
+            "section_id": "A",
+            "holder": "T1",
+            "state": "tentative"
+          },
+          "B": {
+            "section_id": "B",
+            "holder": "T2",
+            "state": "tentative"
+          },
+          "C": {
+            "section_id": "C",
+            "holder": "T3",
+            "state": "tentative"
+          }
+        },
+        "trains": {
+          "T1": {
+            "train_id": "T1",
+            "route": [
+              "A",
+              "B"
+            ],
+            "held_sections": [
+              "A"
+            ],
+            "requested_section": "B",
+            "status": "blocked",
+            "paused": false,
+            "completed": false,
+            "crossing_order": null,
+            "last_result": "blocked_on_B_by_T2"
+          },
+          "T2": {
+            "train_id": "T2",
+            "route": [
+              "B",
+              "C"
+            ],
+            "held_sections": [
+              "B"
+            ],
+            "requested_section": "C",
+            "status": "blocked",
+            "paused": false,
+            "completed": false,
+            "crossing_order": null,
+            "last_result": "blocked_on_C_by_T3"
+          },
+          "T3": {
+            "train_id": "T3",
+            "route": [
+              "C",
+              "A"
+            ],
+            "held_sections": [
+              "C"
+            ],
+            "requested_section": "A",
+            "status": "blocked",
+            "paused": false,
+            "completed": false,
+            "crossing_order": null,
+            "last_result": "blocked_on_A_by_T1"
+          }
+        },
+        "crossing_sequence": [],
+        "trains_completed": 0,
+        "all_completed": false,
+        "deadlocked": true,
+        "cycle_info": {
+          "cycle_detected": true,
+          "cycle_trains": [
+            "T1",
+            "T2",
+            "T3"
+          ],
+          "wait_for_edges": [
+            {
+              "waiting_train": "T1",
+              "requested_section": "B",
+              "blocking_train": "T2"
+            },
+            {
+              "waiting_train": "T2",
+              "requested_section": "C",
+              "blocking_train": "T3"
+            },
+            {
+              "waiting_train": "T3",
+              "requested_section": "A",
+              "blocking_train": "T1"
+            }
+          ],
+          "summary": "Deadlock cycle detected: T1 -> T2 -> T3 -> T1. Blocked edges: T1 (wants B) -> T2 (wants C) -> T3 (wants A). Yielding any one tentative booking breaks the cycle."
+        },
+        "priority_crossing_position": null,
+        "priority_delay": null,
+        "events": [
+          {
+            "event_id": 1,
+            "state_version": 1,
+            "step": 0,
+            "event_type": "incident_loaded",
+            "actor": "simulator",
+            "action": "init_deadlock_triangle",
+            "result": "deadlock_cycle",
+            "message": "Deadlock loaded: T1 holds A (wants B), T2 holds B (wants C), T3 holds C (wants A).",
+            "trains_completed": 0,
+            "blocked_request": null,
+            "crossing_train": null,
+            "snapshot": {
+              "state_version": 1,
+              "step": 0,
+              "sections": {
+                "A": {
+                  "section_id": "A",
+                  "holder": "T1",
+                  "state": "tentative"
+                },
+                "B": {
+                  "section_id": "B",
+                  "holder": "T2",
+                  "state": "tentative"
+                },
+                "C": {
+                  "section_id": "C",
+                  "holder": "T3",
+                  "state": "tentative"
+                }
+              },
+              "trains": {
+                "T1": {
+                  "train_id": "T1",
+                  "route": [
+                    "A",
+                    "B"
+                  ],
+                  "held_sections": [
+                    "A"
+                  ],
+                  "requested_section": "B",
+                  "status": "blocked",
+                  "paused": false,
+                  "completed": false,
+                  "crossing_order": null,
+                  "last_result": "blocked_on_B_by_T2"
+                },
+                "T2": {
+                  "train_id": "T2",
+                  "route": [
+                    "B",
+                    "C"
+                  ],
+                  "held_sections": [
+                    "B"
+                  ],
+                  "requested_section": "C",
+                  "status": "blocked",
+                  "paused": false,
+                  "completed": false,
+                  "crossing_order": null,
+                  "last_result": "blocked_on_C_by_T3"
+                },
+                "T3": {
+                  "train_id": "T3",
+                  "route": [
+                    "C",
+                    "A"
+                  ],
+                  "held_sections": [
+                    "C"
+                  ],
+                  "requested_section": "A",
+                  "status": "blocked",
+                  "paused": false,
+                  "completed": false,
+                  "crossing_order": null,
+                  "last_result": "blocked_on_A_by_T1"
+                }
+              },
+              "crossing_sequence": [],
+              "trains_completed": 0,
+              "deadlocked": true,
+              "all_completed": false
+            }
+          }
+        ]
+      },
+      "after": {
+        "scenario": "deadlock_triangle",
+        "priority_train": "T1",
+        "state_version": 6,
+        "step": 1,
+        "scan_order": [
+          "T1",
+          "T2",
+          "T3"
+        ],
+        "sections": {
+          "A": {
+            "section_id": "A",
+            "holder": null,
+            "state": "free"
+          },
+          "B": {
+            "section_id": "B",
+            "holder": null,
+            "state": "free"
+          },
+          "C": {
+            "section_id": "C",
+            "holder": null,
+            "state": "free"
+          }
+        },
+        "trains": {
+          "T1": {
+            "train_id": "T1",
+            "route": [
+              "A",
+              "B"
+            ],
+            "held_sections": [],
+            "requested_section": null,
+            "status": "completed",
+            "paused": false,
+            "completed": true,
+            "crossing_order": 1,
+            "last_result": "crossed_AB_order_1"
+          },
+          "T2": {
+            "train_id": "T2",
+            "route": [
+              "B",
+              "C"
+            ],
+            "held_sections": [],
+            "requested_section": null,
+            "status": "completed",
+            "paused": false,
+            "completed": true,
+            "crossing_order": 3,
+            "last_result": "crossed_BC_order_3"
+          },
+          "T3": {
+            "train_id": "T3",
+            "route": [
+              "C",
+              "A"
+            ],
+            "held_sections": [],
+            "requested_section": null,
+            "status": "completed",
+            "paused": false,
+            "completed": true,
+            "crossing_order": 2,
+            "last_result": "crossed_CA_order_2"
+          }
+        },
+        "crossing_sequence": [
+          "T1",
+          "T3",
+          "T2"
+        ],
+        "trains_completed": 3,
+        "all_completed": true,
+        "deadlocked": false,
+        "cycle_info": {
+          "cycle_detected": false,
+          "cycle_trains": [],
+          "wait_for_edges": [],
+          "summary": "No deadlock cycle detected."
+        },
+        "priority_crossing_position": 1,
+        "priority_delay": 0,
+        "events": [
+          {
+            "event_id": 1,
+            "state_version": 1,
+            "step": 0,
+            "event_type": "incident_loaded",
+            "actor": "simulator",
+            "action": "init_deadlock_triangle",
+            "result": "deadlock_cycle",
+            "message": "Deadlock loaded: T1 holds A (wants B), T2 holds B (wants C), T3 holds C (wants A).",
+            "trains_completed": 0,
+            "blocked_request": null,
+            "crossing_train": null,
+            "snapshot": {
+              "state_version": 1,
+              "step": 0,
+              "sections": {
+                "A": {
+                  "section_id": "A",
+                  "holder": "T1",
+                  "state": "tentative"
+                },
+                "B": {
+                  "section_id": "B",
+                  "holder": "T2",
+                  "state": "tentative"
+                },
+                "C": {
+                  "section_id": "C",
+                  "holder": "T3",
+                  "state": "tentative"
+                }
+              },
+              "trains": {
+                "T1": {
+                  "train_id": "T1",
+                  "route": [
+                    "A",
+                    "B"
+                  ],
+                  "held_sections": [
+                    "A"
+                  ],
+                  "requested_section": "B",
+                  "status": "blocked",
+                  "paused": false,
+                  "completed": false,
+                  "crossing_order": null,
+                  "last_result": "blocked_on_B_by_T2"
+                },
+                "T2": {
+                  "train_id": "T2",
+                  "route": [
+                    "B",
+                    "C"
+                  ],
+                  "held_sections": [
+                    "B"
+                  ],
+                  "requested_section": "C",
+                  "status": "blocked",
+                  "paused": false,
+                  "completed": false,
+                  "crossing_order": null,
+                  "last_result": "blocked_on_C_by_T3"
+                },
+                "T3": {
+                  "train_id": "T3",
+                  "route": [
+                    "C",
+                    "A"
+                  ],
+                  "held_sections": [
+                    "C"
+                  ],
+                  "requested_section": "A",
+                  "status": "blocked",
+                  "paused": false,
+                  "completed": false,
+                  "crossing_order": null,
+                  "last_result": "blocked_on_A_by_T1"
+                }
+              },
+              "crossing_sequence": [],
+              "trains_completed": 0,
+              "deadlocked": true,
+              "all_completed": false
+            }
+          },
+          {
+            "event_id": 2,
+            "state_version": 2,
+            "step": 1,
+            "event_type": "yield_applied",
+            "actor": "recovery_rule",
+            "action": "yield_tentative(T2)",
+            "result": "released_B_paused",
+            "message": "T2 yielded tentative booking B and paused until another train crosses.",
+            "trains_completed": 0,
+            "blocked_request": null,
+            "crossing_train": null,
+            "snapshot": {
+              "state_version": 2,
+              "step": 1,
+              "sections": {
+                "A": {
+                  "section_id": "A",
+                  "holder": "T1",
+                  "state": "tentative"
+                },
+                "B": {
+                  "section_id": "B",
+                  "holder": null,
+                  "state": "free"
+                },
+                "C": {
+                  "section_id": "C",
+                  "holder": "T3",
+                  "state": "tentative"
+                }
+              },
+              "trains": {
+                "T1": {
+                  "train_id": "T1",
+                  "route": [
+                    "A",
+                    "B"
+                  ],
+                  "held_sections": [
+                    "A"
+                  ],
+                  "requested_section": "B",
+                  "status": "holding",
+                  "paused": false,
+                  "completed": false,
+                  "crossing_order": null,
+                  "last_result": "blocked_on_B_by_T2"
+                },
+                "T2": {
+                  "train_id": "T2",
+                  "route": [
+                    "B",
+                    "C"
+                  ],
+                  "held_sections": [],
+                  "requested_section": null,
+                  "status": "paused",
+                  "paused": true,
+                  "completed": false,
+                  "crossing_order": null,
+                  "last_result": "yielded_B_paused"
+                },
+                "T3": {
+                  "train_id": "T3",
+                  "route": [
+                    "C",
+                    "A"
+                  ],
+                  "held_sections": [
+                    "C"
+                  ],
+                  "requested_section": "A",
+                  "status": "blocked",
+                  "paused": false,
+                  "completed": false,
+                  "crossing_order": null,
+                  "last_result": "blocked_on_A_by_T1"
+                }
+              },
+              "crossing_sequence": [],
+              "trains_completed": 0,
+              "deadlocked": false,
+              "all_completed": false
+            }
+          },
+          {
+            "event_id": 3,
+            "state_version": 3,
+            "step": 1,
+            "event_type": "crossing_started",
+            "actor": "simulator",
+            "action": "scan_reserve(T1,B)",
+            "result": "occupying_A_B",
+            "message": "T1 locked A and B and entered the junction.",
+            "trains_completed": 0,
+            "blocked_request": null,
+            "crossing_train": "T1",
+            "snapshot": {
+              "state_version": 3,
+              "step": 1,
+              "sections": {
+                "A": {
+                  "section_id": "A",
+                  "holder": "T1",
+                  "state": "occupied"
+                },
+                "B": {
+                  "section_id": "B",
+                  "holder": "T1",
+                  "state": "occupied"
+                },
+                "C": {
+                  "section_id": "C",
+                  "holder": "T3",
+                  "state": "tentative"
+                }
+              },
+              "trains": {
+                "T1": {
+                  "train_id": "T1",
+                  "route": [
+                    "A",
+                    "B"
+                  ],
+                  "held_sections": [
+                    "A",
+                    "B"
+                  ],
+                  "requested_section": null,
+                  "status": "crossing",
+                  "paused": false,
+                  "completed": false,
+                  "crossing_order": null,
+                  "last_result": "crossing_AB"
+                },
+                "T2": {
+                  "train_id": "T2",
+                  "route": [
+                    "B",
+                    "C"
+                  ],
+                  "held_sections": [],
+                  "requested_section": null,
+                  "status": "paused",
+                  "paused": true,
+                  "completed": false,
+                  "crossing_order": null,
+                  "last_result": "yielded_B_paused"
+                },
+                "T3": {
+                  "train_id": "T3",
+                  "route": [
+                    "C",
+                    "A"
+                  ],
+                  "held_sections": [
+                    "C"
+                  ],
+                  "requested_section": "A",
+                  "status": "blocked",
+                  "paused": false,
+                  "completed": false,
+                  "crossing_order": null,
+                  "last_result": "blocked_on_A_by_T1"
+                }
+              },
+              "crossing_sequence": [],
+              "trains_completed": 0,
+              "deadlocked": false,
+              "all_completed": false
+            }
+          },
+          {
+            "event_id": 4,
+            "state_version": 3,
+            "step": 1,
+            "event_type": "train_crossed",
+            "actor": "simulator",
+            "action": "complete_crossing(T1)",
+            "result": "crossed_order_1",
+            "message": "T1 crossed A->B (#1) and freed A, B. Resumed T2.",
+            "trains_completed": 1,
+            "blocked_request": null,
+            "crossing_train": "T1",
+            "snapshot": {
+              "state_version": 3,
+              "step": 1,
+              "sections": {
+                "A": {
+                  "section_id": "A",
+                  "holder": null,
+                  "state": "free"
+                },
+                "B": {
+                  "section_id": "B",
+                  "holder": null,
+                  "state": "free"
+                },
+                "C": {
+                  "section_id": "C",
+                  "holder": "T3",
+                  "state": "tentative"
+                }
+              },
+              "trains": {
+                "T1": {
+                  "train_id": "T1",
+                  "route": [
+                    "A",
+                    "B"
+                  ],
+                  "held_sections": [],
+                  "requested_section": null,
+                  "status": "completed",
+                  "paused": false,
+                  "completed": true,
+                  "crossing_order": 1,
+                  "last_result": "crossed_AB_order_1"
+                },
+                "T2": {
+                  "train_id": "T2",
+                  "route": [
+                    "B",
+                    "C"
+                  ],
+                  "held_sections": [],
+                  "requested_section": "B",
+                  "status": "waiting",
+                  "paused": false,
+                  "completed": false,
+                  "crossing_order": null,
+                  "last_result": "resumed_after_T1_crossed"
+                },
+                "T3": {
+                  "train_id": "T3",
+                  "route": [
+                    "C",
+                    "A"
+                  ],
+                  "held_sections": [
+                    "C"
+                  ],
+                  "requested_section": "A",
+                  "status": "blocked",
+                  "paused": false,
+                  "completed": false,
+                  "crossing_order": null,
+                  "last_result": "blocked_on_A_by_T1"
+                }
+              },
+              "crossing_sequence": [
+                "T1"
+              ],
+              "trains_completed": 1,
+              "deadlocked": false,
+              "all_completed": false
+            }
+          },
+          {
+            "event_id": 5,
+            "state_version": 4,
+            "step": 1,
+            "event_type": "booking_acquired",
+            "actor": "simulator",
+            "action": "scan_reserve(T2,B)",
+            "result": "reserved_B",
+            "message": "T2 reserved tentative booking on B.",
+            "trains_completed": 1,
+            "blocked_request": null,
+            "crossing_train": null,
+            "snapshot": {
+              "state_version": 4,
+              "step": 1,
+              "sections": {
+                "A": {
+                  "section_id": "A",
+                  "holder": null,
+                  "state": "free"
+                },
+                "B": {
+                  "section_id": "B",
+                  "holder": "T2",
+                  "state": "tentative"
+                },
+                "C": {
+                  "section_id": "C",
+                  "holder": "T3",
+                  "state": "tentative"
+                }
+              },
+              "trains": {
+                "T1": {
+                  "train_id": "T1",
+                  "route": [
+                    "A",
+                    "B"
+                  ],
+                  "held_sections": [],
+                  "requested_section": null,
+                  "status": "completed",
+                  "paused": false,
+                  "completed": true,
+                  "crossing_order": 1,
+                  "last_result": "crossed_AB_order_1"
+                },
+                "T2": {
+                  "train_id": "T2",
+                  "route": [
+                    "B",
+                    "C"
+                  ],
+                  "held_sections": [
+                    "B"
+                  ],
+                  "requested_section": "C",
+                  "status": "holding",
+                  "paused": false,
+                  "completed": false,
+                  "crossing_order": null,
+                  "last_result": "reserved_B"
+                },
+                "T3": {
+                  "train_id": "T3",
+                  "route": [
+                    "C",
+                    "A"
+                  ],
+                  "held_sections": [
+                    "C"
+                  ],
+                  "requested_section": "A",
+                  "status": "blocked",
+                  "paused": false,
+                  "completed": false,
+                  "crossing_order": null,
+                  "last_result": "blocked_on_A_by_T1"
+                }
+              },
+              "crossing_sequence": [
+                "T1"
+              ],
+              "trains_completed": 1,
+              "deadlocked": false,
+              "all_completed": false
+            }
+          },
+          {
+            "event_id": 6,
+            "state_version": 5,
+            "step": 1,
+            "event_type": "crossing_started",
+            "actor": "simulator",
+            "action": "scan_reserve(T3,A)",
+            "result": "occupying_C_A",
+            "message": "T3 locked C and A and entered the junction.",
+            "trains_completed": 1,
+            "blocked_request": null,
+            "crossing_train": "T3",
+            "snapshot": {
+              "state_version": 5,
+              "step": 1,
+              "sections": {
+                "A": {
+                  "section_id": "A",
+                  "holder": "T3",
+                  "state": "occupied"
+                },
+                "B": {
+                  "section_id": "B",
+                  "holder": "T2",
+                  "state": "tentative"
+                },
+                "C": {
+                  "section_id": "C",
+                  "holder": "T3",
+                  "state": "occupied"
+                }
+              },
+              "trains": {
+                "T1": {
+                  "train_id": "T1",
+                  "route": [
+                    "A",
+                    "B"
+                  ],
+                  "held_sections": [],
+                  "requested_section": null,
+                  "status": "completed",
+                  "paused": false,
+                  "completed": true,
+                  "crossing_order": 1,
+                  "last_result": "crossed_AB_order_1"
+                },
+                "T2": {
+                  "train_id": "T2",
+                  "route": [
+                    "B",
+                    "C"
+                  ],
+                  "held_sections": [
+                    "B"
+                  ],
+                  "requested_section": "C",
+                  "status": "holding",
+                  "paused": false,
+                  "completed": false,
+                  "crossing_order": null,
+                  "last_result": "reserved_B"
+                },
+                "T3": {
+                  "train_id": "T3",
+                  "route": [
+                    "C",
+                    "A"
+                  ],
+                  "held_sections": [
+                    "C",
+                    "A"
+                  ],
+                  "requested_section": null,
+                  "status": "crossing",
+                  "paused": false,
+                  "completed": false,
+                  "crossing_order": null,
+                  "last_result": "crossing_CA"
+                }
+              },
+              "crossing_sequence": [
+                "T1"
+              ],
+              "trains_completed": 1,
+              "deadlocked": false,
+              "all_completed": false
+            }
+          },
+          {
+            "event_id": 7,
+            "state_version": 5,
+            "step": 1,
+            "event_type": "train_crossed",
+            "actor": "simulator",
+            "action": "complete_crossing(T3)",
+            "result": "crossed_order_2",
+            "message": "T3 crossed C->A (#2) and freed C, A.",
+            "trains_completed": 2,
+            "blocked_request": null,
+            "crossing_train": "T3",
+            "snapshot": {
+              "state_version": 5,
+              "step": 1,
+              "sections": {
+                "A": {
+                  "section_id": "A",
+                  "holder": null,
+                  "state": "free"
+                },
+                "B": {
+                  "section_id": "B",
+                  "holder": "T2",
+                  "state": "tentative"
+                },
+                "C": {
+                  "section_id": "C",
+                  "holder": null,
+                  "state": "free"
+                }
+              },
+              "trains": {
+                "T1": {
+                  "train_id": "T1",
+                  "route": [
+                    "A",
+                    "B"
+                  ],
+                  "held_sections": [],
+                  "requested_section": null,
+                  "status": "completed",
+                  "paused": false,
+                  "completed": true,
+                  "crossing_order": 1,
+                  "last_result": "crossed_AB_order_1"
+                },
+                "T2": {
+                  "train_id": "T2",
+                  "route": [
+                    "B",
+                    "C"
+                  ],
+                  "held_sections": [
+                    "B"
+                  ],
+                  "requested_section": "C",
+                  "status": "holding",
+                  "paused": false,
+                  "completed": false,
+                  "crossing_order": null,
+                  "last_result": "reserved_B"
+                },
+                "T3": {
+                  "train_id": "T3",
+                  "route": [
+                    "C",
+                    "A"
+                  ],
+                  "held_sections": [],
+                  "requested_section": null,
+                  "status": "completed",
+                  "paused": false,
+                  "completed": true,
+                  "crossing_order": 2,
+                  "last_result": "crossed_CA_order_2"
+                }
+              },
+              "crossing_sequence": [
+                "T1",
+                "T3"
+              ],
+              "trains_completed": 2,
+              "deadlocked": false,
+              "all_completed": false
+            }
+          },
+          {
+            "event_id": 8,
+            "state_version": 6,
+            "step": 1,
+            "event_type": "crossing_started",
+            "actor": "simulator",
+            "action": "scan_reserve(T2,C)",
+            "result": "occupying_B_C",
+            "message": "T2 locked B and C and entered the junction.",
+            "trains_completed": 2,
+            "blocked_request": null,
+            "crossing_train": "T2",
+            "snapshot": {
+              "state_version": 6,
+              "step": 1,
+              "sections": {
+                "A": {
+                  "section_id": "A",
+                  "holder": null,
+                  "state": "free"
+                },
+                "B": {
+                  "section_id": "B",
+                  "holder": "T2",
+                  "state": "occupied"
+                },
+                "C": {
+                  "section_id": "C",
+                  "holder": "T2",
+                  "state": "occupied"
+                }
+              },
+              "trains": {
+                "T1": {
+                  "train_id": "T1",
+                  "route": [
+                    "A",
+                    "B"
+                  ],
+                  "held_sections": [],
+                  "requested_section": null,
+                  "status": "completed",
+                  "paused": false,
+                  "completed": true,
+                  "crossing_order": 1,
+                  "last_result": "crossed_AB_order_1"
+                },
+                "T2": {
+                  "train_id": "T2",
+                  "route": [
+                    "B",
+                    "C"
+                  ],
+                  "held_sections": [
+                    "B",
+                    "C"
+                  ],
+                  "requested_section": null,
+                  "status": "crossing",
+                  "paused": false,
+                  "completed": false,
+                  "crossing_order": null,
+                  "last_result": "crossing_BC"
+                },
+                "T3": {
+                  "train_id": "T3",
+                  "route": [
+                    "C",
+                    "A"
+                  ],
+                  "held_sections": [],
+                  "requested_section": null,
+                  "status": "completed",
+                  "paused": false,
+                  "completed": true,
+                  "crossing_order": 2,
+                  "last_result": "crossed_CA_order_2"
+                }
+              },
+              "crossing_sequence": [
+                "T1",
+                "T3"
+              ],
+              "trains_completed": 2,
+              "deadlocked": false,
+              "all_completed": false
+            }
+          },
+          {
+            "event_id": 9,
+            "state_version": 6,
+            "step": 1,
+            "event_type": "train_crossed",
+            "actor": "simulator",
+            "action": "complete_crossing(T2)",
+            "result": "crossed_order_3",
+            "message": "T2 crossed B->C (#3) and freed B, C.",
+            "trains_completed": 3,
+            "blocked_request": null,
+            "crossing_train": "T2",
+            "snapshot": {
+              "state_version": 6,
+              "step": 1,
+              "sections": {
+                "A": {
+                  "section_id": "A",
+                  "holder": null,
+                  "state": "free"
+                },
+                "B": {
+                  "section_id": "B",
+                  "holder": null,
+                  "state": "free"
+                },
+                "C": {
+                  "section_id": "C",
+                  "holder": null,
+                  "state": "free"
+                }
+              },
+              "trains": {
+                "T1": {
+                  "train_id": "T1",
+                  "route": [
+                    "A",
+                    "B"
+                  ],
+                  "held_sections": [],
+                  "requested_section": null,
+                  "status": "completed",
+                  "paused": false,
+                  "completed": true,
+                  "crossing_order": 1,
+                  "last_result": "crossed_AB_order_1"
+                },
+                "T2": {
+                  "train_id": "T2",
+                  "route": [
+                    "B",
+                    "C"
+                  ],
+                  "held_sections": [],
+                  "requested_section": null,
+                  "status": "completed",
+                  "paused": false,
+                  "completed": true,
+                  "crossing_order": 3,
+                  "last_result": "crossed_BC_order_3"
+                },
+                "T3": {
+                  "train_id": "T3",
+                  "route": [
+                    "C",
+                    "A"
+                  ],
+                  "held_sections": [],
+                  "requested_section": null,
+                  "status": "completed",
+                  "paused": false,
+                  "completed": true,
+                  "crossing_order": 2,
+                  "last_result": "crossed_CA_order_2"
+                }
+              },
+              "crossing_sequence": [
+                "T1",
+                "T3",
+                "T2"
+              ],
+              "trains_completed": 3,
+              "deadlocked": false,
+              "all_completed": true
+            }
+          }
+        ]
+      },
+      "model_success": false,
+      "assisted_success": true
+    },
+    {
+      "replay_id": "a07a7c19afe244a18a710436a5a40a94",
+      "source_trace": "8c7a9d8253e546e4b66b372d2bf18c9f",
+      "additional_model_calls": 0,
+      "trace": {
+        "trace_id": "ef8b72d8397d47c48ce4763d67c96213",
+        "conversation_id": "a07a7c19afe244a18a710436a5a40a94",
+        "sentry_cloud_enabled": true,
+        "sentry_trace_url": "https://js-mastery-40c.sentry.io/explore/traces/trace/ef8b72d8397d47c48ce4763d67c96213/",
+        "span_count": 4,
+        "spans": [
+          {
+            "trace_id": "ef8b72d8397d47c48ce4763d67c96213",
+            "span_id": "adf5f93a89b05dff",
+            "parent_span_id": null,
+            "op": "signal_zero.recovery.evaluate",
+            "name": "Evaluate rule recovery",
+            "start_epoch_ms": 1797967140812.8,
+            "rel_start_ms": 0.46,
+            "duration_ms": 1.24,
+            "status": "ok",
+            "attributes": {
+              "sentry.op": "signal_zero.recovery.evaluate",
+              "signal_zero.source_trace_id": "8c7a9d8253e546e4b66b372d2bf18c9f",
+              "signal_zero.replay_id": "a07a7c19afe244a18a710436a5a40a94",
+              "signal_zero.source_run_id": "sz-baseline-deadlock_triangle-pT2-r6-2d5f8f",
+              "signal_zero.archive_id": "followup-1797889252910",
+              "signal_zero.recovery_trigger": "length_without_action",
+              "signal_zero.model_calls": 0,
+              "signal_zero.priority_train": "T2",
+              "signal_zero.assisted_success": true,
+              "signal_zero.selected_train": "T3"
+            }
+          },
+          {
+            "trace_id": "ef8b72d8397d47c48ce4763d67c96213",
+            "span_id": "9c43c39a0ff69fa7",
+            "parent_span_id": "adf5f93a89b05dff",
+            "op": "signal_zero.recovery.validate_state",
+            "name": "validate_state",
+            "start_epoch_ms": 1797967140812.8,
+            "rel_start_ms": 0.6,
+            "duration_ms": 0.12,
+            "status": "ok",
+            "attributes": {
+              "sentry.op": "signal_zero.recovery.validate_state"
+            }
+          },
+          {
+            "trace_id": "ef8b72d8397d47c48ce4763d67c96213",
+            "span_id": "9d778dfc7d82ab98",
+            "parent_span_id": "adf5f93a89b05dff",
+            "op": "signal_zero.recovery.yield",
+            "name": "yield",
+            "start_epoch_ms": 1797967140813.81,
+            "rel_start_ms": 0.98,
+            "duration_ms": 0.29,
+            "status": "ok",
+            "attributes": {
+              "sentry.op": "signal_zero.recovery.yield",
+              "signal_zero.selected_train": "T3",
+              "signal_zero.state_version_before": 1,
+              "signal_zero.state_version_after": 6
+            }
+          },
+          {
+            "trace_id": "ef8b72d8397d47c48ce4763d67c96213",
+            "span_id": "a11abd5123a3b1b2",
+            "parent_span_id": "adf5f93a89b05dff",
+            "op": "signal_zero.recovery.verify",
+            "name": "verify",
+            "start_epoch_ms": 1797967140813.81,
+            "rel_start_ms": 1.53,
+            "duration_ms": 0.07,
+            "status": "ok",
+            "attributes": {
+              "sentry.op": "signal_zero.recovery.verify",
+              "signal_zero.express_rank": 1,
+              "signal_zero.crossing_order": [
+                "T2",
+                "T1",
+                "T3"
+              ],
+              "signal_zero.assisted_success": true
+            }
+          }
+        ]
+      },
+      "span": {
+        "op": "signal_zero.recovery.evaluate",
+        "span_id": "adf5f93a89b05dff",
+        "duration_ms": 2.01729999980671
+      },
+      "applied": true,
+      "trigger": "length_without_action",
+      "target": "T3",
+      "before": {
+        "scenario": "deadlock_triangle",
+        "priority_train": "T2",
+        "state_version": 1,
+        "step": 0,
+        "scan_order": [
+          "T1",
+          "T2",
+          "T3"
+        ],
+        "sections": {
+          "A": {
+            "section_id": "A",
+            "holder": "T1",
+            "state": "tentative"
+          },
+          "B": {
+            "section_id": "B",
+            "holder": "T2",
+            "state": "tentative"
+          },
+          "C": {
+            "section_id": "C",
+            "holder": "T3",
+            "state": "tentative"
+          }
+        },
+        "trains": {
+          "T1": {
+            "train_id": "T1",
+            "route": [
+              "A",
+              "B"
+            ],
+            "held_sections": [
+              "A"
+            ],
+            "requested_section": "B",
+            "status": "blocked",
+            "paused": false,
+            "completed": false,
+            "crossing_order": null,
+            "last_result": "blocked_on_B_by_T2"
+          },
+          "T2": {
+            "train_id": "T2",
+            "route": [
+              "B",
+              "C"
+            ],
+            "held_sections": [
+              "B"
+            ],
+            "requested_section": "C",
+            "status": "blocked",
+            "paused": false,
+            "completed": false,
+            "crossing_order": null,
+            "last_result": "blocked_on_C_by_T3"
+          },
+          "T3": {
+            "train_id": "T3",
+            "route": [
+              "C",
+              "A"
+            ],
+            "held_sections": [
+              "C"
+            ],
+            "requested_section": "A",
+            "status": "blocked",
+            "paused": false,
+            "completed": false,
+            "crossing_order": null,
+            "last_result": "blocked_on_A_by_T1"
+          }
+        },
+        "crossing_sequence": [],
+        "trains_completed": 0,
+        "all_completed": false,
+        "deadlocked": true,
+        "cycle_info": {
+          "cycle_detected": true,
+          "cycle_trains": [
+            "T1",
+            "T2",
+            "T3"
+          ],
+          "wait_for_edges": [
+            {
+              "waiting_train": "T1",
+              "requested_section": "B",
+              "blocking_train": "T2"
+            },
+            {
+              "waiting_train": "T2",
+              "requested_section": "C",
+              "blocking_train": "T3"
+            },
+            {
+              "waiting_train": "T3",
+              "requested_section": "A",
+              "blocking_train": "T1"
+            }
+          ],
+          "summary": "Deadlock cycle detected: T1 -> T2 -> T3 -> T1. Blocked edges: T1 (wants B) -> T2 (wants C) -> T3 (wants A). Yielding any one tentative booking breaks the cycle."
+        },
+        "priority_crossing_position": null,
+        "priority_delay": null,
+        "events": [
+          {
+            "event_id": 1,
+            "state_version": 1,
+            "step": 0,
+            "event_type": "incident_loaded",
+            "actor": "simulator",
+            "action": "init_deadlock_triangle",
+            "result": "deadlock_cycle",
+            "message": "Deadlock loaded: T1 holds A (wants B), T2 holds B (wants C), T3 holds C (wants A).",
+            "trains_completed": 0,
+            "blocked_request": null,
+            "crossing_train": null,
+            "snapshot": {
+              "state_version": 1,
+              "step": 0,
+              "sections": {
+                "A": {
+                  "section_id": "A",
+                  "holder": "T1",
+                  "state": "tentative"
+                },
+                "B": {
+                  "section_id": "B",
+                  "holder": "T2",
+                  "state": "tentative"
+                },
+                "C": {
+                  "section_id": "C",
+                  "holder": "T3",
+                  "state": "tentative"
+                }
+              },
+              "trains": {
+                "T1": {
+                  "train_id": "T1",
+                  "route": [
+                    "A",
+                    "B"
+                  ],
+                  "held_sections": [
+                    "A"
+                  ],
+                  "requested_section": "B",
+                  "status": "blocked",
+                  "paused": false,
+                  "completed": false,
+                  "crossing_order": null,
+                  "last_result": "blocked_on_B_by_T2"
+                },
+                "T2": {
+                  "train_id": "T2",
+                  "route": [
+                    "B",
+                    "C"
+                  ],
+                  "held_sections": [
+                    "B"
+                  ],
+                  "requested_section": "C",
+                  "status": "blocked",
+                  "paused": false,
+                  "completed": false,
+                  "crossing_order": null,
+                  "last_result": "blocked_on_C_by_T3"
+                },
+                "T3": {
+                  "train_id": "T3",
+                  "route": [
+                    "C",
+                    "A"
+                  ],
+                  "held_sections": [
+                    "C"
+                  ],
+                  "requested_section": "A",
+                  "status": "blocked",
+                  "paused": false,
+                  "completed": false,
+                  "crossing_order": null,
+                  "last_result": "blocked_on_A_by_T1"
+                }
+              },
+              "crossing_sequence": [],
+              "trains_completed": 0,
+              "deadlocked": true,
+              "all_completed": false
+            }
+          }
+        ]
+      },
+      "after": {
+        "scenario": "deadlock_triangle",
+        "priority_train": "T2",
+        "state_version": 6,
+        "step": 1,
+        "scan_order": [
+          "T1",
+          "T2",
+          "T3"
+        ],
+        "sections": {
+          "A": {
+            "section_id": "A",
+            "holder": null,
+            "state": "free"
+          },
+          "B": {
+            "section_id": "B",
+            "holder": null,
+            "state": "free"
+          },
+          "C": {
+            "section_id": "C",
+            "holder": null,
+            "state": "free"
+          }
+        },
+        "trains": {
+          "T1": {
+            "train_id": "T1",
+            "route": [
+              "A",
+              "B"
+            ],
+            "held_sections": [],
+            "requested_section": null,
+            "status": "completed",
+            "paused": false,
+            "completed": true,
+            "crossing_order": 2,
+            "last_result": "crossed_AB_order_2"
+          },
+          "T2": {
+            "train_id": "T2",
+            "route": [
+              "B",
+              "C"
+            ],
+            "held_sections": [],
+            "requested_section": null,
+            "status": "completed",
+            "paused": false,
+            "completed": true,
+            "crossing_order": 1,
+            "last_result": "crossed_BC_order_1"
+          },
+          "T3": {
+            "train_id": "T3",
+            "route": [
+              "C",
+              "A"
+            ],
+            "held_sections": [],
+            "requested_section": null,
+            "status": "completed",
+            "paused": false,
+            "completed": true,
+            "crossing_order": 3,
+            "last_result": "crossed_CA_order_3"
+          }
+        },
+        "crossing_sequence": [
+          "T2",
+          "T1",
+          "T3"
+        ],
+        "trains_completed": 3,
+        "all_completed": true,
+        "deadlocked": false,
+        "cycle_info": {
+          "cycle_detected": false,
+          "cycle_trains": [],
+          "wait_for_edges": [],
+          "summary": "No deadlock cycle detected."
+        },
+        "priority_crossing_position": 1,
+        "priority_delay": 0,
+        "events": [
+          {
+            "event_id": 1,
+            "state_version": 1,
+            "step": 0,
+            "event_type": "incident_loaded",
+            "actor": "simulator",
+            "action": "init_deadlock_triangle",
+            "result": "deadlock_cycle",
+            "message": "Deadlock loaded: T1 holds A (wants B), T2 holds B (wants C), T3 holds C (wants A).",
+            "trains_completed": 0,
+            "blocked_request": null,
+            "crossing_train": null,
+            "snapshot": {
+              "state_version": 1,
+              "step": 0,
+              "sections": {
+                "A": {
+                  "section_id": "A",
+                  "holder": "T1",
+                  "state": "tentative"
+                },
+                "B": {
+                  "section_id": "B",
+                  "holder": "T2",
+                  "state": "tentative"
+                },
+                "C": {
+                  "section_id": "C",
+                  "holder": "T3",
+                  "state": "tentative"
+                }
+              },
+              "trains": {
+                "T1": {
+                  "train_id": "T1",
+                  "route": [
+                    "A",
+                    "B"
+                  ],
+                  "held_sections": [
+                    "A"
+                  ],
+                  "requested_section": "B",
+                  "status": "blocked",
+                  "paused": false,
+                  "completed": false,
+                  "crossing_order": null,
+                  "last_result": "blocked_on_B_by_T2"
+                },
+                "T2": {
+                  "train_id": "T2",
+                  "route": [
+                    "B",
+                    "C"
+                  ],
+                  "held_sections": [
+                    "B"
+                  ],
+                  "requested_section": "C",
+                  "status": "blocked",
+                  "paused": false,
+                  "completed": false,
+                  "crossing_order": null,
+                  "last_result": "blocked_on_C_by_T3"
+                },
+                "T3": {
+                  "train_id": "T3",
+                  "route": [
+                    "C",
+                    "A"
+                  ],
+                  "held_sections": [
+                    "C"
+                  ],
+                  "requested_section": "A",
+                  "status": "blocked",
+                  "paused": false,
+                  "completed": false,
+                  "crossing_order": null,
+                  "last_result": "blocked_on_A_by_T1"
+                }
+              },
+              "crossing_sequence": [],
+              "trains_completed": 0,
+              "deadlocked": true,
+              "all_completed": false
+            }
+          },
+          {
+            "event_id": 2,
+            "state_version": 2,
+            "step": 1,
+            "event_type": "yield_applied",
+            "actor": "recovery_rule",
+            "action": "yield_tentative(T3)",
+            "result": "released_C_paused",
+            "message": "T3 yielded tentative booking C and paused until another train crosses.",
+            "trains_completed": 0,
+            "blocked_request": null,
+            "crossing_train": null,
+            "snapshot": {
+              "state_version": 2,
+              "step": 1,
+              "sections": {
+                "A": {
+                  "section_id": "A",
+                  "holder": "T1",
+                  "state": "tentative"
+                },
+                "B": {
+                  "section_id": "B",
+                  "holder": "T2",
+                  "state": "tentative"
+                },
+                "C": {
+                  "section_id": "C",
+                  "holder": null,
+                  "state": "free"
+                }
+              },
+              "trains": {
+                "T1": {
+                  "train_id": "T1",
+                  "route": [
+                    "A",
+                    "B"
+                  ],
+                  "held_sections": [
+                    "A"
+                  ],
+                  "requested_section": "B",
+                  "status": "blocked",
+                  "paused": false,
+                  "completed": false,
+                  "crossing_order": null,
+                  "last_result": "blocked_on_B_by_T2"
+                },
+                "T2": {
+                  "train_id": "T2",
+                  "route": [
+                    "B",
+                    "C"
+                  ],
+                  "held_sections": [
+                    "B"
+                  ],
+                  "requested_section": "C",
+                  "status": "holding",
+                  "paused": false,
+                  "completed": false,
+                  "crossing_order": null,
+                  "last_result": "blocked_on_C_by_T3"
+                },
+                "T3": {
+                  "train_id": "T3",
+                  "route": [
+                    "C",
+                    "A"
+                  ],
+                  "held_sections": [],
+                  "requested_section": null,
+                  "status": "paused",
+                  "paused": true,
+                  "completed": false,
+                  "crossing_order": null,
+                  "last_result": "yielded_C_paused"
+                }
+              },
+              "crossing_sequence": [],
+              "trains_completed": 0,
+              "deadlocked": false,
+              "all_completed": false
+            }
+          },
+          {
+            "event_id": 3,
+            "state_version": 3,
+            "step": 1,
+            "event_type": "crossing_started",
+            "actor": "simulator",
+            "action": "scan_reserve(T2,C)",
+            "result": "occupying_B_C",
+            "message": "T2 locked B and C and entered the junction.",
+            "trains_completed": 0,
+            "blocked_request": null,
+            "crossing_train": "T2",
+            "snapshot": {
+              "state_version": 3,
+              "step": 1,
+              "sections": {
+                "A": {
+                  "section_id": "A",
+                  "holder": "T1",
+                  "state": "tentative"
+                },
+                "B": {
+                  "section_id": "B",
+                  "holder": "T2",
+                  "state": "occupied"
+                },
+                "C": {
+                  "section_id": "C",
+                  "holder": "T2",
+                  "state": "occupied"
+                }
+              },
+              "trains": {
+                "T1": {
+                  "train_id": "T1",
+                  "route": [
+                    "A",
+                    "B"
+                  ],
+                  "held_sections": [
+                    "A"
+                  ],
+                  "requested_section": "B",
+                  "status": "blocked",
+                  "paused": false,
+                  "completed": false,
+                  "crossing_order": null,
+                  "last_result": "blocked_on_B_by_T2"
+                },
+                "T2": {
+                  "train_id": "T2",
+                  "route": [
+                    "B",
+                    "C"
+                  ],
+                  "held_sections": [
+                    "B",
+                    "C"
+                  ],
+                  "requested_section": null,
+                  "status": "crossing",
+                  "paused": false,
+                  "completed": false,
+                  "crossing_order": null,
+                  "last_result": "crossing_BC"
+                },
+                "T3": {
+                  "train_id": "T3",
+                  "route": [
+                    "C",
+                    "A"
+                  ],
+                  "held_sections": [],
+                  "requested_section": null,
+                  "status": "paused",
+                  "paused": true,
+                  "completed": false,
+                  "crossing_order": null,
+                  "last_result": "yielded_C_paused"
+                }
+              },
+              "crossing_sequence": [],
+              "trains_completed": 0,
+              "deadlocked": false,
+              "all_completed": false
+            }
+          },
+          {
+            "event_id": 4,
+            "state_version": 3,
+            "step": 1,
+            "event_type": "train_crossed",
+            "actor": "simulator",
+            "action": "complete_crossing(T2)",
+            "result": "crossed_order_1",
+            "message": "T2 crossed B->C (#1) and freed B, C. Resumed T3.",
+            "trains_completed": 1,
+            "blocked_request": null,
+            "crossing_train": "T2",
+            "snapshot": {
+              "state_version": 3,
+              "step": 1,
+              "sections": {
+                "A": {
+                  "section_id": "A",
+                  "holder": "T1",
+                  "state": "tentative"
+                },
+                "B": {
+                  "section_id": "B",
+                  "holder": null,
+                  "state": "free"
+                },
+                "C": {
+                  "section_id": "C",
+                  "holder": null,
+                  "state": "free"
+                }
+              },
+              "trains": {
+                "T1": {
+                  "train_id": "T1",
+                  "route": [
+                    "A",
+                    "B"
+                  ],
+                  "held_sections": [
+                    "A"
+                  ],
+                  "requested_section": "B",
+                  "status": "blocked",
+                  "paused": false,
+                  "completed": false,
+                  "crossing_order": null,
+                  "last_result": "blocked_on_B_by_T2"
+                },
+                "T2": {
+                  "train_id": "T2",
+                  "route": [
+                    "B",
+                    "C"
+                  ],
+                  "held_sections": [],
+                  "requested_section": null,
+                  "status": "completed",
+                  "paused": false,
+                  "completed": true,
+                  "crossing_order": 1,
+                  "last_result": "crossed_BC_order_1"
+                },
+                "T3": {
+                  "train_id": "T3",
+                  "route": [
+                    "C",
+                    "A"
+                  ],
+                  "held_sections": [],
+                  "requested_section": "C",
+                  "status": "waiting",
+                  "paused": false,
+                  "completed": false,
+                  "crossing_order": null,
+                  "last_result": "resumed_after_T2_crossed"
+                }
+              },
+              "crossing_sequence": [
+                "T2"
+              ],
+              "trains_completed": 1,
+              "deadlocked": false,
+              "all_completed": false
+            }
+          },
+          {
+            "event_id": 5,
+            "state_version": 4,
+            "step": 1,
+            "event_type": "booking_acquired",
+            "actor": "simulator",
+            "action": "scan_reserve(T3,C)",
+            "result": "reserved_C",
+            "message": "T3 reserved tentative booking on C.",
+            "trains_completed": 1,
+            "blocked_request": null,
+            "crossing_train": null,
+            "snapshot": {
+              "state_version": 4,
+              "step": 1,
+              "sections": {
+                "A": {
+                  "section_id": "A",
+                  "holder": "T1",
+                  "state": "tentative"
+                },
+                "B": {
+                  "section_id": "B",
+                  "holder": null,
+                  "state": "free"
+                },
+                "C": {
+                  "section_id": "C",
+                  "holder": "T3",
+                  "state": "tentative"
+                }
+              },
+              "trains": {
+                "T1": {
+                  "train_id": "T1",
+                  "route": [
+                    "A",
+                    "B"
+                  ],
+                  "held_sections": [
+                    "A"
+                  ],
+                  "requested_section": "B",
+                  "status": "blocked",
+                  "paused": false,
+                  "completed": false,
+                  "crossing_order": null,
+                  "last_result": "blocked_on_B_by_T2"
+                },
+                "T2": {
+                  "train_id": "T2",
+                  "route": [
+                    "B",
+                    "C"
+                  ],
+                  "held_sections": [],
+                  "requested_section": null,
+                  "status": "completed",
+                  "paused": false,
+                  "completed": true,
+                  "crossing_order": 1,
+                  "last_result": "crossed_BC_order_1"
+                },
+                "T3": {
+                  "train_id": "T3",
+                  "route": [
+                    "C",
+                    "A"
+                  ],
+                  "held_sections": [
+                    "C"
+                  ],
+                  "requested_section": "A",
+                  "status": "holding",
+                  "paused": false,
+                  "completed": false,
+                  "crossing_order": null,
+                  "last_result": "reserved_C"
+                }
+              },
+              "crossing_sequence": [
+                "T2"
+              ],
+              "trains_completed": 1,
+              "deadlocked": false,
+              "all_completed": false
+            }
+          },
+          {
+            "event_id": 6,
+            "state_version": 5,
+            "step": 1,
+            "event_type": "crossing_started",
+            "actor": "simulator",
+            "action": "scan_reserve(T1,B)",
+            "result": "occupying_A_B",
+            "message": "T1 locked A and B and entered the junction.",
+            "trains_completed": 1,
+            "blocked_request": null,
+            "crossing_train": "T1",
+            "snapshot": {
+              "state_version": 5,
+              "step": 1,
+              "sections": {
+                "A": {
+                  "section_id": "A",
+                  "holder": "T1",
+                  "state": "occupied"
+                },
+                "B": {
+                  "section_id": "B",
+                  "holder": "T1",
+                  "state": "occupied"
+                },
+                "C": {
+                  "section_id": "C",
+                  "holder": "T3",
+                  "state": "tentative"
+                }
+              },
+              "trains": {
+                "T1": {
+                  "train_id": "T1",
+                  "route": [
+                    "A",
+                    "B"
+                  ],
+                  "held_sections": [
+                    "A",
+                    "B"
+                  ],
+                  "requested_section": null,
+                  "status": "crossing",
+                  "paused": false,
+                  "completed": false,
+                  "crossing_order": null,
+                  "last_result": "crossing_AB"
+                },
+                "T2": {
+                  "train_id": "T2",
+                  "route": [
+                    "B",
+                    "C"
+                  ],
+                  "held_sections": [],
+                  "requested_section": null,
+                  "status": "completed",
+                  "paused": false,
+                  "completed": true,
+                  "crossing_order": 1,
+                  "last_result": "crossed_BC_order_1"
+                },
+                "T3": {
+                  "train_id": "T3",
+                  "route": [
+                    "C",
+                    "A"
+                  ],
+                  "held_sections": [
+                    "C"
+                  ],
+                  "requested_section": "A",
+                  "status": "holding",
+                  "paused": false,
+                  "completed": false,
+                  "crossing_order": null,
+                  "last_result": "reserved_C"
+                }
+              },
+              "crossing_sequence": [
+                "T2"
+              ],
+              "trains_completed": 1,
+              "deadlocked": false,
+              "all_completed": false
+            }
+          },
+          {
+            "event_id": 7,
+            "state_version": 5,
+            "step": 1,
+            "event_type": "train_crossed",
+            "actor": "simulator",
+            "action": "complete_crossing(T1)",
+            "result": "crossed_order_2",
+            "message": "T1 crossed A->B (#2) and freed A, B.",
+            "trains_completed": 2,
+            "blocked_request": null,
+            "crossing_train": "T1",
+            "snapshot": {
+              "state_version": 5,
+              "step": 1,
+              "sections": {
+                "A": {
+                  "section_id": "A",
+                  "holder": null,
+                  "state": "free"
+                },
+                "B": {
+                  "section_id": "B",
+                  "holder": null,
+                  "state": "free"
+                },
+                "C": {
+                  "section_id": "C",
+                  "holder": "T3",
+                  "state": "tentative"
+                }
+              },
+              "trains": {
+                "T1": {
+                  "train_id": "T1",
+                  "route": [
+                    "A",
+                    "B"
+                  ],
+                  "held_sections": [],
+                  "requested_section": null,
+                  "status": "completed",
+                  "paused": false,
+                  "completed": true,
+                  "crossing_order": 2,
+                  "last_result": "crossed_AB_order_2"
+                },
+                "T2": {
+                  "train_id": "T2",
+                  "route": [
+                    "B",
+                    "C"
+                  ],
+                  "held_sections": [],
+                  "requested_section": null,
+                  "status": "completed",
+                  "paused": false,
+                  "completed": true,
+                  "crossing_order": 1,
+                  "last_result": "crossed_BC_order_1"
+                },
+                "T3": {
+                  "train_id": "T3",
+                  "route": [
+                    "C",
+                    "A"
+                  ],
+                  "held_sections": [
+                    "C"
+                  ],
+                  "requested_section": "A",
+                  "status": "holding",
+                  "paused": false,
+                  "completed": false,
+                  "crossing_order": null,
+                  "last_result": "reserved_C"
+                }
+              },
+              "crossing_sequence": [
+                "T2",
+                "T1"
+              ],
+              "trains_completed": 2,
+              "deadlocked": false,
+              "all_completed": false
+            }
+          },
+          {
+            "event_id": 8,
+            "state_version": 6,
+            "step": 1,
+            "event_type": "crossing_started",
+            "actor": "simulator",
+            "action": "scan_reserve(T3,A)",
+            "result": "occupying_C_A",
+            "message": "T3 locked C and A and entered the junction.",
+            "trains_completed": 2,
+            "blocked_request": null,
+            "crossing_train": "T3",
+            "snapshot": {
+              "state_version": 6,
+              "step": 1,
+              "sections": {
+                "A": {
+                  "section_id": "A",
+                  "holder": "T3",
+                  "state": "occupied"
+                },
+                "B": {
+                  "section_id": "B",
+                  "holder": null,
+                  "state": "free"
+                },
+                "C": {
+                  "section_id": "C",
+                  "holder": "T3",
+                  "state": "occupied"
+                }
+              },
+              "trains": {
+                "T1": {
+                  "train_id": "T1",
+                  "route": [
+                    "A",
+                    "B"
+                  ],
+                  "held_sections": [],
+                  "requested_section": null,
+                  "status": "completed",
+                  "paused": false,
+                  "completed": true,
+                  "crossing_order": 2,
+                  "last_result": "crossed_AB_order_2"
+                },
+                "T2": {
+                  "train_id": "T2",
+                  "route": [
+                    "B",
+                    "C"
+                  ],
+                  "held_sections": [],
+                  "requested_section": null,
+                  "status": "completed",
+                  "paused": false,
+                  "completed": true,
+                  "crossing_order": 1,
+                  "last_result": "crossed_BC_order_1"
+                },
+                "T3": {
+                  "train_id": "T3",
+                  "route": [
+                    "C",
+                    "A"
+                  ],
+                  "held_sections": [
+                    "C",
+                    "A"
+                  ],
+                  "requested_section": null,
+                  "status": "crossing",
+                  "paused": false,
+                  "completed": false,
+                  "crossing_order": null,
+                  "last_result": "crossing_CA"
+                }
+              },
+              "crossing_sequence": [
+                "T2",
+                "T1"
+              ],
+              "trains_completed": 2,
+              "deadlocked": false,
+              "all_completed": false
+            }
+          },
+          {
+            "event_id": 9,
+            "state_version": 6,
+            "step": 1,
+            "event_type": "train_crossed",
+            "actor": "simulator",
+            "action": "complete_crossing(T3)",
+            "result": "crossed_order_3",
+            "message": "T3 crossed C->A (#3) and freed C, A.",
+            "trains_completed": 3,
+            "blocked_request": null,
+            "crossing_train": "T3",
+            "snapshot": {
+              "state_version": 6,
+              "step": 1,
+              "sections": {
+                "A": {
+                  "section_id": "A",
+                  "holder": null,
+                  "state": "free"
+                },
+                "B": {
+                  "section_id": "B",
+                  "holder": null,
+                  "state": "free"
+                },
+                "C": {
+                  "section_id": "C",
+                  "holder": null,
+                  "state": "free"
+                }
+              },
+              "trains": {
+                "T1": {
+                  "train_id": "T1",
+                  "route": [
+                    "A",
+                    "B"
+                  ],
+                  "held_sections": [],
+                  "requested_section": null,
+                  "status": "completed",
+                  "paused": false,
+                  "completed": true,
+                  "crossing_order": 2,
+                  "last_result": "crossed_AB_order_2"
+                },
+                "T2": {
+                  "train_id": "T2",
+                  "route": [
+                    "B",
+                    "C"
+                  ],
+                  "held_sections": [],
+                  "requested_section": null,
+                  "status": "completed",
+                  "paused": false,
+                  "completed": true,
+                  "crossing_order": 1,
+                  "last_result": "crossed_BC_order_1"
+                },
+                "T3": {
+                  "train_id": "T3",
+                  "route": [
+                    "C",
+                    "A"
+                  ],
+                  "held_sections": [],
+                  "requested_section": null,
+                  "status": "completed",
+                  "paused": false,
+                  "completed": true,
+                  "crossing_order": 3,
+                  "last_result": "crossed_CA_order_3"
+                }
+              },
+              "crossing_sequence": [
+                "T2",
+                "T1",
+                "T3"
+              ],
+              "trains_completed": 3,
+              "deadlocked": false,
+              "all_completed": true
+            }
+          }
+        ]
+      },
+      "model_success": false,
+      "assisted_success": true
+    },
+    {
+      "replay_id": "b69b073dd7f84ae989d648cee86b74d7",
+      "source_trace": "993b967fd40f4c8d9baeb6b058989b8f",
+      "additional_model_calls": 0,
+      "trace": {
+        "trace_id": "76d76e90bdb349249e9915fef1729609",
+        "conversation_id": "b69b073dd7f84ae989d648cee86b74d7",
+        "sentry_cloud_enabled": true,
+        "sentry_trace_url": "https://js-mastery-40c.sentry.io/explore/traces/trace/76d76e90bdb349249e9915fef1729609/",
+        "span_count": 4,
+        "spans": [
+          {
+            "trace_id": "76d76e90bdb349249e9915fef1729609",
+            "span_id": "910488cf7f793b4a",
+            "parent_span_id": null,
+            "op": "signal_zero.recovery.evaluate",
+            "name": "Evaluate rule recovery",
+            "start_epoch_ms": 1797967140829.4,
+            "rel_start_ms": 0.46,
+            "duration_ms": 1.15,
+            "status": "ok",
+            "attributes": {
+              "sentry.op": "signal_zero.recovery.evaluate",
+              "signal_zero.source_trace_id": "993b967fd40f4c8d9baeb6b058989b8f",
+              "signal_zero.replay_id": "b69b073dd7f84ae989d648cee86b74d7",
+              "signal_zero.source_run_id": "sz-cycle_aware-deadlock_triangle-pT3-r7-cbc354",
+              "signal_zero.archive_id": "followup-1797889252910",
+              "signal_zero.recovery_trigger": "length_without_action",
+              "signal_zero.model_calls": 0,
+              "signal_zero.priority_train": "T3",
+              "signal_zero.assisted_success": true,
+              "signal_zero.selected_train": "T1"
+            }
+          },
+          {
+            "trace_id": "76d76e90bdb349249e9915fef1729609",
+            "span_id": "81ef3fdccfb0949f",
+            "parent_span_id": "910488cf7f793b4a",
+            "op": "signal_zero.recovery.validate_state",
+            "name": "validate_state",
+            "start_epoch_ms": 1797967140830.39,
+            "rel_start_ms": 0.63,
+            "duration_ms": 0.08,
+            "status": "ok",
+            "attributes": {
+              "sentry.op": "signal_zero.recovery.validate_state"
+            }
+          },
+          {
+            "trace_id": "76d76e90bdb349249e9915fef1729609",
+            "span_id": "a0574bd589710deb",
+            "parent_span_id": "910488cf7f793b4a",
+            "op": "signal_zero.recovery.yield",
+            "name": "yield",
+            "start_epoch_ms": 1797967140830.39,
+            "rel_start_ms": 0.96,
+            "duration_ms": 0.27,
+            "status": "ok",
+            "attributes": {
+              "sentry.op": "signal_zero.recovery.yield",
+              "signal_zero.selected_train": "T1",
+              "signal_zero.state_version_before": 1,
+              "signal_zero.state_version_after": 6
+            }
+          },
+          {
+            "trace_id": "76d76e90bdb349249e9915fef1729609",
+            "span_id": "bc5182db455d2982",
+            "parent_span_id": "910488cf7f793b4a",
+            "op": "signal_zero.recovery.verify",
+            "name": "verify",
+            "start_epoch_ms": 1797967140830.39,
+            "rel_start_ms": 1.43,
+            "duration_ms": 0.08,
+            "status": "ok",
+            "attributes": {
+              "sentry.op": "signal_zero.recovery.verify",
+              "signal_zero.express_rank": 1,
+              "signal_zero.crossing_order": [
+                "T3",
+                "T2",
+                "T1"
+              ],
+              "signal_zero.assisted_success": true
+            }
+          }
+        ]
+      },
+      "span": {
+        "op": "signal_zero.recovery.evaluate",
+        "span_id": "910488cf7f793b4a",
+        "duration_ms": 1.805400000193913
+      },
+      "applied": true,
+      "trigger": "length_without_action",
+      "target": "T1",
+      "before": {
+        "scenario": "deadlock_triangle",
+        "priority_train": "T3",
+        "state_version": 1,
+        "step": 0,
+        "scan_order": [
+          "T1",
+          "T2",
+          "T3"
+        ],
+        "sections": {
+          "A": {
+            "section_id": "A",
+            "holder": "T1",
+            "state": "tentative"
+          },
+          "B": {
+            "section_id": "B",
+            "holder": "T2",
+            "state": "tentative"
+          },
+          "C": {
+            "section_id": "C",
+            "holder": "T3",
+            "state": "tentative"
+          }
+        },
+        "trains": {
+          "T1": {
+            "train_id": "T1",
+            "route": [
+              "A",
+              "B"
+            ],
+            "held_sections": [
+              "A"
+            ],
+            "requested_section": "B",
+            "status": "blocked",
+            "paused": false,
+            "completed": false,
+            "crossing_order": null,
+            "last_result": "blocked_on_B_by_T2"
+          },
+          "T2": {
+            "train_id": "T2",
+            "route": [
+              "B",
+              "C"
+            ],
+            "held_sections": [
+              "B"
+            ],
+            "requested_section": "C",
+            "status": "blocked",
+            "paused": false,
+            "completed": false,
+            "crossing_order": null,
+            "last_result": "blocked_on_C_by_T3"
+          },
+          "T3": {
+            "train_id": "T3",
+            "route": [
+              "C",
+              "A"
+            ],
+            "held_sections": [
+              "C"
+            ],
+            "requested_section": "A",
+            "status": "blocked",
+            "paused": false,
+            "completed": false,
+            "crossing_order": null,
+            "last_result": "blocked_on_A_by_T1"
+          }
+        },
+        "crossing_sequence": [],
+        "trains_completed": 0,
+        "all_completed": false,
+        "deadlocked": true,
+        "cycle_info": {
+          "cycle_detected": true,
+          "cycle_trains": [
+            "T1",
+            "T2",
+            "T3"
+          ],
+          "wait_for_edges": [
+            {
+              "waiting_train": "T1",
+              "requested_section": "B",
+              "blocking_train": "T2"
+            },
+            {
+              "waiting_train": "T2",
+              "requested_section": "C",
+              "blocking_train": "T3"
+            },
+            {
+              "waiting_train": "T3",
+              "requested_section": "A",
+              "blocking_train": "T1"
+            }
+          ],
+          "summary": "Deadlock cycle detected: T1 -> T2 -> T3 -> T1. Blocked edges: T1 (wants B) -> T2 (wants C) -> T3 (wants A). Yielding any one tentative booking breaks the cycle."
+        },
+        "priority_crossing_position": null,
+        "priority_delay": null,
+        "events": [
+          {
+            "event_id": 1,
+            "state_version": 1,
+            "step": 0,
+            "event_type": "incident_loaded",
+            "actor": "simulator",
+            "action": "init_deadlock_triangle",
+            "result": "deadlock_cycle",
+            "message": "Deadlock loaded: T1 holds A (wants B), T2 holds B (wants C), T3 holds C (wants A).",
+            "trains_completed": 0,
+            "blocked_request": null,
+            "crossing_train": null,
+            "snapshot": {
+              "state_version": 1,
+              "step": 0,
+              "sections": {
+                "A": {
+                  "section_id": "A",
+                  "holder": "T1",
+                  "state": "tentative"
+                },
+                "B": {
+                  "section_id": "B",
+                  "holder": "T2",
+                  "state": "tentative"
+                },
+                "C": {
+                  "section_id": "C",
+                  "holder": "T3",
+                  "state": "tentative"
+                }
+              },
+              "trains": {
+                "T1": {
+                  "train_id": "T1",
+                  "route": [
+                    "A",
+                    "B"
+                  ],
+                  "held_sections": [
+                    "A"
+                  ],
+                  "requested_section": "B",
+                  "status": "blocked",
+                  "paused": false,
+                  "completed": false,
+                  "crossing_order": null,
+                  "last_result": "blocked_on_B_by_T2"
+                },
+                "T2": {
+                  "train_id": "T2",
+                  "route": [
+                    "B",
+                    "C"
+                  ],
+                  "held_sections": [
+                    "B"
+                  ],
+                  "requested_section": "C",
+                  "status": "blocked",
+                  "paused": false,
+                  "completed": false,
+                  "crossing_order": null,
+                  "last_result": "blocked_on_C_by_T3"
+                },
+                "T3": {
+                  "train_id": "T3",
+                  "route": [
+                    "C",
+                    "A"
+                  ],
+                  "held_sections": [
+                    "C"
+                  ],
+                  "requested_section": "A",
+                  "status": "blocked",
+                  "paused": false,
+                  "completed": false,
+                  "crossing_order": null,
+                  "last_result": "blocked_on_A_by_T1"
+                }
+              },
+              "crossing_sequence": [],
+              "trains_completed": 0,
+              "deadlocked": true,
+              "all_completed": false
+            }
+          }
+        ]
+      },
+      "after": {
+        "scenario": "deadlock_triangle",
+        "priority_train": "T3",
+        "state_version": 6,
+        "step": 1,
+        "scan_order": [
+          "T1",
+          "T2",
+          "T3"
+        ],
+        "sections": {
+          "A": {
+            "section_id": "A",
+            "holder": null,
+            "state": "free"
+          },
+          "B": {
+            "section_id": "B",
+            "holder": null,
+            "state": "free"
+          },
+          "C": {
+            "section_id": "C",
+            "holder": null,
+            "state": "free"
+          }
+        },
+        "trains": {
+          "T1": {
+            "train_id": "T1",
+            "route": [
+              "A",
+              "B"
+            ],
+            "held_sections": [],
+            "requested_section": null,
+            "status": "completed",
+            "paused": false,
+            "completed": true,
+            "crossing_order": 3,
+            "last_result": "crossed_AB_order_3"
+          },
+          "T2": {
+            "train_id": "T2",
+            "route": [
+              "B",
+              "C"
+            ],
+            "held_sections": [],
+            "requested_section": null,
+            "status": "completed",
+            "paused": false,
+            "completed": true,
+            "crossing_order": 2,
+            "last_result": "crossed_BC_order_2"
+          },
+          "T3": {
+            "train_id": "T3",
+            "route": [
+              "C",
+              "A"
+            ],
+            "held_sections": [],
+            "requested_section": null,
+            "status": "completed",
+            "paused": false,
+            "completed": true,
+            "crossing_order": 1,
+            "last_result": "crossed_CA_order_1"
+          }
+        },
+        "crossing_sequence": [
+          "T3",
+          "T2",
+          "T1"
+        ],
+        "trains_completed": 3,
+        "all_completed": true,
+        "deadlocked": false,
+        "cycle_info": {
+          "cycle_detected": false,
+          "cycle_trains": [],
+          "wait_for_edges": [],
+          "summary": "No deadlock cycle detected."
+        },
+        "priority_crossing_position": 1,
+        "priority_delay": 0,
+        "events": [
+          {
+            "event_id": 1,
+            "state_version": 1,
+            "step": 0,
+            "event_type": "incident_loaded",
+            "actor": "simulator",
+            "action": "init_deadlock_triangle",
+            "result": "deadlock_cycle",
+            "message": "Deadlock loaded: T1 holds A (wants B), T2 holds B (wants C), T3 holds C (wants A).",
+            "trains_completed": 0,
+            "blocked_request": null,
+            "crossing_train": null,
+            "snapshot": {
+              "state_version": 1,
+              "step": 0,
+              "sections": {
+                "A": {
+                  "section_id": "A",
+                  "holder": "T1",
+                  "state": "tentative"
+                },
+                "B": {
+                  "section_id": "B",
+                  "holder": "T2",
+                  "state": "tentative"
+                },
+                "C": {
+                  "section_id": "C",
+                  "holder": "T3",
+                  "state": "tentative"
+                }
+              },
+              "trains": {
+                "T1": {
+                  "train_id": "T1",
+                  "route": [
+                    "A",
+                    "B"
+                  ],
+                  "held_sections": [
+                    "A"
+                  ],
+                  "requested_section": "B",
+                  "status": "blocked",
+                  "paused": false,
+                  "completed": false,
+                  "crossing_order": null,
+                  "last_result": "blocked_on_B_by_T2"
+                },
+                "T2": {
+                  "train_id": "T2",
+                  "route": [
+                    "B",
+                    "C"
+                  ],
+                  "held_sections": [
+                    "B"
+                  ],
+                  "requested_section": "C",
+                  "status": "blocked",
+                  "paused": false,
+                  "completed": false,
+                  "crossing_order": null,
+                  "last_result": "blocked_on_C_by_T3"
+                },
+                "T3": {
+                  "train_id": "T3",
+                  "route": [
+                    "C",
+                    "A"
+                  ],
+                  "held_sections": [
+                    "C"
+                  ],
+                  "requested_section": "A",
+                  "status": "blocked",
+                  "paused": false,
+                  "completed": false,
+                  "crossing_order": null,
+                  "last_result": "blocked_on_A_by_T1"
+                }
+              },
+              "crossing_sequence": [],
+              "trains_completed": 0,
+              "deadlocked": true,
+              "all_completed": false
+            }
+          },
+          {
+            "event_id": 2,
+            "state_version": 2,
+            "step": 1,
+            "event_type": "yield_applied",
+            "actor": "recovery_rule",
+            "action": "yield_tentative(T1)",
+            "result": "released_A_paused",
+            "message": "T1 yielded tentative booking A and paused until another train crosses.",
+            "trains_completed": 0,
+            "blocked_request": null,
+            "crossing_train": null,
+            "snapshot": {
+              "state_version": 2,
+              "step": 1,
+              "sections": {
+                "A": {
+                  "section_id": "A",
+                  "holder": null,
+                  "state": "free"
+                },
+                "B": {
+                  "section_id": "B",
+                  "holder": "T2",
+                  "state": "tentative"
+                },
+                "C": {
+                  "section_id": "C",
+                  "holder": "T3",
+                  "state": "tentative"
+                }
+              },
+              "trains": {
+                "T1": {
+                  "train_id": "T1",
+                  "route": [
+                    "A",
+                    "B"
+                  ],
+                  "held_sections": [],
+                  "requested_section": null,
+                  "status": "paused",
+                  "paused": true,
+                  "completed": false,
+                  "crossing_order": null,
+                  "last_result": "yielded_A_paused"
+                },
+                "T2": {
+                  "train_id": "T2",
+                  "route": [
+                    "B",
+                    "C"
+                  ],
+                  "held_sections": [
+                    "B"
+                  ],
+                  "requested_section": "C",
+                  "status": "blocked",
+                  "paused": false,
+                  "completed": false,
+                  "crossing_order": null,
+                  "last_result": "blocked_on_C_by_T3"
+                },
+                "T3": {
+                  "train_id": "T3",
+                  "route": [
+                    "C",
+                    "A"
+                  ],
+                  "held_sections": [
+                    "C"
+                  ],
+                  "requested_section": "A",
+                  "status": "holding",
+                  "paused": false,
+                  "completed": false,
+                  "crossing_order": null,
+                  "last_result": "blocked_on_A_by_T1"
+                }
+              },
+              "crossing_sequence": [],
+              "trains_completed": 0,
+              "deadlocked": false,
+              "all_completed": false
+            }
+          },
+          {
+            "event_id": 3,
+            "state_version": 3,
+            "step": 1,
+            "event_type": "crossing_started",
+            "actor": "simulator",
+            "action": "scan_reserve(T3,A)",
+            "result": "occupying_C_A",
+            "message": "T3 locked C and A and entered the junction.",
+            "trains_completed": 0,
+            "blocked_request": null,
+            "crossing_train": "T3",
+            "snapshot": {
+              "state_version": 3,
+              "step": 1,
+              "sections": {
+                "A": {
+                  "section_id": "A",
+                  "holder": "T3",
+                  "state": "occupied"
+                },
+                "B": {
+                  "section_id": "B",
+                  "holder": "T2",
+                  "state": "tentative"
+                },
+                "C": {
+                  "section_id": "C",
+                  "holder": "T3",
+                  "state": "occupied"
+                }
+              },
+              "trains": {
+                "T1": {
+                  "train_id": "T1",
+                  "route": [
+                    "A",
+                    "B"
+                  ],
+                  "held_sections": [],
+                  "requested_section": null,
+                  "status": "paused",
+                  "paused": true,
+                  "completed": false,
+                  "crossing_order": null,
+                  "last_result": "yielded_A_paused"
+                },
+                "T2": {
+                  "train_id": "T2",
+                  "route": [
+                    "B",
+                    "C"
+                  ],
+                  "held_sections": [
+                    "B"
+                  ],
+                  "requested_section": "C",
+                  "status": "blocked",
+                  "paused": false,
+                  "completed": false,
+                  "crossing_order": null,
+                  "last_result": "blocked_on_C_by_T3"
+                },
+                "T3": {
+                  "train_id": "T3",
+                  "route": [
+                    "C",
+                    "A"
+                  ],
+                  "held_sections": [
+                    "C",
+                    "A"
+                  ],
+                  "requested_section": null,
+                  "status": "crossing",
+                  "paused": false,
+                  "completed": false,
+                  "crossing_order": null,
+                  "last_result": "crossing_CA"
+                }
+              },
+              "crossing_sequence": [],
+              "trains_completed": 0,
+              "deadlocked": false,
+              "all_completed": false
+            }
+          },
+          {
+            "event_id": 4,
+            "state_version": 3,
+            "step": 1,
+            "event_type": "train_crossed",
+            "actor": "simulator",
+            "action": "complete_crossing(T3)",
+            "result": "crossed_order_1",
+            "message": "T3 crossed C->A (#1) and freed C, A. Resumed T1.",
+            "trains_completed": 1,
+            "blocked_request": null,
+            "crossing_train": "T3",
+            "snapshot": {
+              "state_version": 3,
+              "step": 1,
+              "sections": {
+                "A": {
+                  "section_id": "A",
+                  "holder": null,
+                  "state": "free"
+                },
+                "B": {
+                  "section_id": "B",
+                  "holder": "T2",
+                  "state": "tentative"
+                },
+                "C": {
+                  "section_id": "C",
+                  "holder": null,
+                  "state": "free"
+                }
+              },
+              "trains": {
+                "T1": {
+                  "train_id": "T1",
+                  "route": [
+                    "A",
+                    "B"
+                  ],
+                  "held_sections": [],
+                  "requested_section": "A",
+                  "status": "waiting",
+                  "paused": false,
+                  "completed": false,
+                  "crossing_order": null,
+                  "last_result": "resumed_after_T3_crossed"
+                },
+                "T2": {
+                  "train_id": "T2",
+                  "route": [
+                    "B",
+                    "C"
+                  ],
+                  "held_sections": [
+                    "B"
+                  ],
+                  "requested_section": "C",
+                  "status": "blocked",
+                  "paused": false,
+                  "completed": false,
+                  "crossing_order": null,
+                  "last_result": "blocked_on_C_by_T3"
+                },
+                "T3": {
+                  "train_id": "T3",
+                  "route": [
+                    "C",
+                    "A"
+                  ],
+                  "held_sections": [],
+                  "requested_section": null,
+                  "status": "completed",
+                  "paused": false,
+                  "completed": true,
+                  "crossing_order": 1,
+                  "last_result": "crossed_CA_order_1"
+                }
+              },
+              "crossing_sequence": [
+                "T3"
+              ],
+              "trains_completed": 1,
+              "deadlocked": false,
+              "all_completed": false
+            }
+          },
+          {
+            "event_id": 5,
+            "state_version": 4,
+            "step": 1,
+            "event_type": "booking_acquired",
+            "actor": "simulator",
+            "action": "scan_reserve(T1,A)",
+            "result": "reserved_A",
+            "message": "T1 reserved tentative booking on A.",
+            "trains_completed": 1,
+            "blocked_request": null,
+            "crossing_train": null,
+            "snapshot": {
+              "state_version": 4,
+              "step": 1,
+              "sections": {
+                "A": {
+                  "section_id": "A",
+                  "holder": "T1",
+                  "state": "tentative"
+                },
+                "B": {
+                  "section_id": "B",
+                  "holder": "T2",
+                  "state": "tentative"
+                },
+                "C": {
+                  "section_id": "C",
+                  "holder": null,
+                  "state": "free"
+                }
+              },
+              "trains": {
+                "T1": {
+                  "train_id": "T1",
+                  "route": [
+                    "A",
+                    "B"
+                  ],
+                  "held_sections": [
+                    "A"
+                  ],
+                  "requested_section": "B",
+                  "status": "holding",
+                  "paused": false,
+                  "completed": false,
+                  "crossing_order": null,
+                  "last_result": "reserved_A"
+                },
+                "T2": {
+                  "train_id": "T2",
+                  "route": [
+                    "B",
+                    "C"
+                  ],
+                  "held_sections": [
+                    "B"
+                  ],
+                  "requested_section": "C",
+                  "status": "blocked",
+                  "paused": false,
+                  "completed": false,
+                  "crossing_order": null,
+                  "last_result": "blocked_on_C_by_T3"
+                },
+                "T3": {
+                  "train_id": "T3",
+                  "route": [
+                    "C",
+                    "A"
+                  ],
+                  "held_sections": [],
+                  "requested_section": null,
+                  "status": "completed",
+                  "paused": false,
+                  "completed": true,
+                  "crossing_order": 1,
+                  "last_result": "crossed_CA_order_1"
+                }
+              },
+              "crossing_sequence": [
+                "T3"
+              ],
+              "trains_completed": 1,
+              "deadlocked": false,
+              "all_completed": false
+            }
+          },
+          {
+            "event_id": 6,
+            "state_version": 5,
+            "step": 1,
+            "event_type": "crossing_started",
+            "actor": "simulator",
+            "action": "scan_reserve(T2,C)",
+            "result": "occupying_B_C",
+            "message": "T2 locked B and C and entered the junction.",
+            "trains_completed": 1,
+            "blocked_request": null,
+            "crossing_train": "T2",
+            "snapshot": {
+              "state_version": 5,
+              "step": 1,
+              "sections": {
+                "A": {
+                  "section_id": "A",
+                  "holder": "T1",
+                  "state": "tentative"
+                },
+                "B": {
+                  "section_id": "B",
+                  "holder": "T2",
+                  "state": "occupied"
+                },
+                "C": {
+                  "section_id": "C",
+                  "holder": "T2",
+                  "state": "occupied"
+                }
+              },
+              "trains": {
+                "T1": {
+                  "train_id": "T1",
+                  "route": [
+                    "A",
+                    "B"
+                  ],
+                  "held_sections": [
+                    "A"
+                  ],
+                  "requested_section": "B",
+                  "status": "holding",
+                  "paused": false,
+                  "completed": false,
+                  "crossing_order": null,
+                  "last_result": "reserved_A"
+                },
+                "T2": {
+                  "train_id": "T2",
+                  "route": [
+                    "B",
+                    "C"
+                  ],
+                  "held_sections": [
+                    "B",
+                    "C"
+                  ],
+                  "requested_section": null,
+                  "status": "crossing",
+                  "paused": false,
+                  "completed": false,
+                  "crossing_order": null,
+                  "last_result": "crossing_BC"
+                },
+                "T3": {
+                  "train_id": "T3",
+                  "route": [
+                    "C",
+                    "A"
+                  ],
+                  "held_sections": [],
+                  "requested_section": null,
+                  "status": "completed",
+                  "paused": false,
+                  "completed": true,
+                  "crossing_order": 1,
+                  "last_result": "crossed_CA_order_1"
+                }
+              },
+              "crossing_sequence": [
+                "T3"
+              ],
+              "trains_completed": 1,
+              "deadlocked": false,
+              "all_completed": false
+            }
+          },
+          {
+            "event_id": 7,
+            "state_version": 5,
+            "step": 1,
+            "event_type": "train_crossed",
+            "actor": "simulator",
+            "action": "complete_crossing(T2)",
+            "result": "crossed_order_2",
+            "message": "T2 crossed B->C (#2) and freed B, C.",
+            "trains_completed": 2,
+            "blocked_request": null,
+            "crossing_train": "T2",
+            "snapshot": {
+              "state_version": 5,
+              "step": 1,
+              "sections": {
+                "A": {
+                  "section_id": "A",
+                  "holder": "T1",
+                  "state": "tentative"
+                },
+                "B": {
+                  "section_id": "B",
+                  "holder": null,
+                  "state": "free"
+                },
+                "C": {
+                  "section_id": "C",
+                  "holder": null,
+                  "state": "free"
+                }
+              },
+              "trains": {
+                "T1": {
+                  "train_id": "T1",
+                  "route": [
+                    "A",
+                    "B"
+                  ],
+                  "held_sections": [
+                    "A"
+                  ],
+                  "requested_section": "B",
+                  "status": "holding",
+                  "paused": false,
+                  "completed": false,
+                  "crossing_order": null,
+                  "last_result": "reserved_A"
+                },
+                "T2": {
+                  "train_id": "T2",
+                  "route": [
+                    "B",
+                    "C"
+                  ],
+                  "held_sections": [],
+                  "requested_section": null,
+                  "status": "completed",
+                  "paused": false,
+                  "completed": true,
+                  "crossing_order": 2,
+                  "last_result": "crossed_BC_order_2"
+                },
+                "T3": {
+                  "train_id": "T3",
+                  "route": [
+                    "C",
+                    "A"
+                  ],
+                  "held_sections": [],
+                  "requested_section": null,
+                  "status": "completed",
+                  "paused": false,
+                  "completed": true,
+                  "crossing_order": 1,
+                  "last_result": "crossed_CA_order_1"
+                }
+              },
+              "crossing_sequence": [
+                "T3",
+                "T2"
+              ],
+              "trains_completed": 2,
+              "deadlocked": false,
+              "all_completed": false
+            }
+          },
+          {
+            "event_id": 8,
+            "state_version": 6,
+            "step": 1,
+            "event_type": "crossing_started",
+            "actor": "simulator",
+            "action": "scan_reserve(T1,B)",
+            "result": "occupying_A_B",
+            "message": "T1 locked A and B and entered the junction.",
+            "trains_completed": 2,
+            "blocked_request": null,
+            "crossing_train": "T1",
+            "snapshot": {
+              "state_version": 6,
+              "step": 1,
+              "sections": {
+                "A": {
+                  "section_id": "A",
+                  "holder": "T1",
+                  "state": "occupied"
+                },
+                "B": {
+                  "section_id": "B",
+                  "holder": "T1",
+                  "state": "occupied"
+                },
+                "C": {
+                  "section_id": "C",
+                  "holder": null,
+                  "state": "free"
+                }
+              },
+              "trains": {
+                "T1": {
+                  "train_id": "T1",
+                  "route": [
+                    "A",
+                    "B"
+                  ],
+                  "held_sections": [
+                    "A",
+                    "B"
+                  ],
+                  "requested_section": null,
+                  "status": "crossing",
+                  "paused": false,
+                  "completed": false,
+                  "crossing_order": null,
+                  "last_result": "crossing_AB"
+                },
+                "T2": {
+                  "train_id": "T2",
+                  "route": [
+                    "B",
+                    "C"
+                  ],
+                  "held_sections": [],
+                  "requested_section": null,
+                  "status": "completed",
+                  "paused": false,
+                  "completed": true,
+                  "crossing_order": 2,
+                  "last_result": "crossed_BC_order_2"
+                },
+                "T3": {
+                  "train_id": "T3",
+                  "route": [
+                    "C",
+                    "A"
+                  ],
+                  "held_sections": [],
+                  "requested_section": null,
+                  "status": "completed",
+                  "paused": false,
+                  "completed": true,
+                  "crossing_order": 1,
+                  "last_result": "crossed_CA_order_1"
+                }
+              },
+              "crossing_sequence": [
+                "T3",
+                "T2"
+              ],
+              "trains_completed": 2,
+              "deadlocked": false,
+              "all_completed": false
+            }
+          },
+          {
+            "event_id": 9,
+            "state_version": 6,
+            "step": 1,
+            "event_type": "train_crossed",
+            "actor": "simulator",
+            "action": "complete_crossing(T1)",
+            "result": "crossed_order_3",
+            "message": "T1 crossed A->B (#3) and freed A, B.",
+            "trains_completed": 3,
+            "blocked_request": null,
+            "crossing_train": "T1",
+            "snapshot": {
+              "state_version": 6,
+              "step": 1,
+              "sections": {
+                "A": {
+                  "section_id": "A",
+                  "holder": null,
+                  "state": "free"
+                },
+                "B": {
+                  "section_id": "B",
+                  "holder": null,
+                  "state": "free"
+                },
+                "C": {
+                  "section_id": "C",
+                  "holder": null,
+                  "state": "free"
+                }
+              },
+              "trains": {
+                "T1": {
+                  "train_id": "T1",
+                  "route": [
+                    "A",
+                    "B"
+                  ],
+                  "held_sections": [],
+                  "requested_section": null,
+                  "status": "completed",
+                  "paused": false,
+                  "completed": true,
+                  "crossing_order": 3,
+                  "last_result": "crossed_AB_order_3"
+                },
+                "T2": {
+                  "train_id": "T2",
+                  "route": [
+                    "B",
+                    "C"
+                  ],
+                  "held_sections": [],
+                  "requested_section": null,
+                  "status": "completed",
+                  "paused": false,
+                  "completed": true,
+                  "crossing_order": 2,
+                  "last_result": "crossed_BC_order_2"
+                },
+                "T3": {
+                  "train_id": "T3",
+                  "route": [
+                    "C",
+                    "A"
+                  ],
+                  "held_sections": [],
+                  "requested_section": null,
+                  "status": "completed",
+                  "paused": false,
+                  "completed": true,
+                  "crossing_order": 1,
+                  "last_result": "crossed_CA_order_1"
+                }
+              },
+              "crossing_sequence": [
+                "T3",
+                "T2",
+                "T1"
+              ],
+              "trains_completed": 3,
+              "deadlocked": false,
+              "all_completed": true
+            }
+          }
+        ]
+      },
+      "model_success": false,
+      "assisted_success": true
+    },
+    {
+      "replay_id": "2d326f0e88024db6be74c5d92ef1f2c6",
+      "source_trace": "1f32723e896b44cfa0267ecf8dc13c4d",
+      "additional_model_calls": 0,
+      "trace": {
+        "trace_id": "559520b971c5430ca467f933a4bcefa3",
+        "conversation_id": "2d326f0e88024db6be74c5d92ef1f2c6",
+        "sentry_cloud_enabled": true,
+        "sentry_trace_url": "https://js-mastery-40c.sentry.io/explore/traces/trace/559520b971c5430ca467f933a4bcefa3/",
+        "span_count": 4,
+        "spans": [
+          {
+            "trace_id": "559520b971c5430ca467f933a4bcefa3",
+            "span_id": "9b241076acdae47a",
+            "parent_span_id": null,
+            "op": "signal_zero.recovery.evaluate",
+            "name": "Evaluate rule recovery",
+            "start_epoch_ms": 1797967140842.41,
+            "rel_start_ms": 0.57,
+            "duration_ms": 1.36,
+            "status": "ok",
+            "attributes": {
+              "sentry.op": "signal_zero.recovery.evaluate",
+              "signal_zero.source_trace_id": "1f32723e896b44cfa0267ecf8dc13c4d",
+              "signal_zero.replay_id": "2d326f0e88024db6be74c5d92ef1f2c6",
+              "signal_zero.source_run_id": "sz-edges_only-deadlock_triangle-pT3-r9-0f7665",
+              "signal_zero.archive_id": "followup-1797889252910",
+              "signal_zero.recovery_trigger": "length_without_action",
+              "signal_zero.model_calls": 0,
+              "signal_zero.priority_train": "T3",
+              "signal_zero.assisted_success": true,
+              "signal_zero.selected_train": "T1"
+            }
+          },
+          {
+            "trace_id": "559520b971c5430ca467f933a4bcefa3",
+            "span_id": "ab8057860f920ba7",
+            "parent_span_id": "9b241076acdae47a",
+            "op": "signal_zero.recovery.validate_state",
+            "name": "validate_state",
+            "start_epoch_ms": 1797967140842.41,
+            "rel_start_ms": 0.72,
+            "duration_ms": 0.08,
+            "status": "ok",
+            "attributes": {
+              "sentry.op": "signal_zero.recovery.validate_state"
+            }
+          },
+          {
+            "trace_id": "559520b971c5430ca467f933a4bcefa3",
+            "span_id": "80658fdc8cbad767",
+            "parent_span_id": "9b241076acdae47a",
+            "op": "signal_zero.recovery.yield",
+            "name": "yield",
+            "start_epoch_ms": 1797967140842.41,
+            "rel_start_ms": 1.03,
+            "duration_ms": 0.29,
+            "status": "ok",
+            "attributes": {
+              "sentry.op": "signal_zero.recovery.yield",
+              "signal_zero.selected_train": "T1",
+              "signal_zero.state_version_before": 1,
+              "signal_zero.state_version_after": 6
+            }
+          },
+          {
+            "trace_id": "559520b971c5430ca467f933a4bcefa3",
+            "span_id": "a75868c35e9a2489",
+            "parent_span_id": "9b241076acdae47a",
+            "op": "signal_zero.recovery.verify",
+            "name": "verify",
+            "start_epoch_ms": 1797967140843.4,
+            "rel_start_ms": 1.52,
+            "duration_ms": 0.06,
+            "status": "ok",
+            "attributes": {
+              "sentry.op": "signal_zero.recovery.verify",
+              "signal_zero.express_rank": 1,
+              "signal_zero.crossing_order": [
+                "T3",
+                "T2",
+                "T1"
+              ],
+              "signal_zero.assisted_success": true
+            }
+          }
+        ]
+      },
+      "span": {
+        "op": "signal_zero.recovery.evaluate",
+        "span_id": "9b241076acdae47a",
+        "duration_ms": 2.231099999789876
+      },
+      "applied": true,
+      "trigger": "length_without_action",
+      "target": "T1",
+      "before": {
+        "scenario": "deadlock_triangle",
+        "priority_train": "T3",
+        "state_version": 1,
+        "step": 0,
+        "scan_order": [
+          "T1",
+          "T2",
+          "T3"
+        ],
+        "sections": {
+          "A": {
+            "section_id": "A",
+            "holder": "T1",
+            "state": "tentative"
+          },
+          "B": {
+            "section_id": "B",
+            "holder": "T2",
+            "state": "tentative"
+          },
+          "C": {
+            "section_id": "C",
+            "holder": "T3",
+            "state": "tentative"
+          }
+        },
+        "trains": {
+          "T1": {
+            "train_id": "T1",
+            "route": [
+              "A",
+              "B"
+            ],
+            "held_sections": [
+              "A"
+            ],
+            "requested_section": "B",
+            "status": "blocked",
+            "paused": false,
+            "completed": false,
+            "crossing_order": null,
+            "last_result": "blocked_on_B_by_T2"
+          },
+          "T2": {
+            "train_id": "T2",
+            "route": [
+              "B",
+              "C"
+            ],
+            "held_sections": [
+              "B"
+            ],
+            "requested_section": "C",
+            "status": "blocked",
+            "paused": false,
+            "completed": false,
+            "crossing_order": null,
+            "last_result": "blocked_on_C_by_T3"
+          },
+          "T3": {
+            "train_id": "T3",
+            "route": [
+              "C",
+              "A"
+            ],
+            "held_sections": [
+              "C"
+            ],
+            "requested_section": "A",
+            "status": "blocked",
+            "paused": false,
+            "completed": false,
+            "crossing_order": null,
+            "last_result": "blocked_on_A_by_T1"
+          }
+        },
+        "crossing_sequence": [],
+        "trains_completed": 0,
+        "all_completed": false,
+        "deadlocked": true,
+        "cycle_info": {
+          "cycle_detected": true,
+          "cycle_trains": [
+            "T1",
+            "T2",
+            "T3"
+          ],
+          "wait_for_edges": [
+            {
+              "waiting_train": "T1",
+              "requested_section": "B",
+              "blocking_train": "T2"
+            },
+            {
+              "waiting_train": "T2",
+              "requested_section": "C",
+              "blocking_train": "T3"
+            },
+            {
+              "waiting_train": "T3",
+              "requested_section": "A",
+              "blocking_train": "T1"
+            }
+          ],
+          "summary": "Deadlock cycle detected: T1 -> T2 -> T3 -> T1. Blocked edges: T1 (wants B) -> T2 (wants C) -> T3 (wants A). Yielding any one tentative booking breaks the cycle."
+        },
+        "priority_crossing_position": null,
+        "priority_delay": null,
+        "events": [
+          {
+            "event_id": 1,
+            "state_version": 1,
+            "step": 0,
+            "event_type": "incident_loaded",
+            "actor": "simulator",
+            "action": "init_deadlock_triangle",
+            "result": "deadlock_cycle",
+            "message": "Deadlock loaded: T1 holds A (wants B), T2 holds B (wants C), T3 holds C (wants A).",
+            "trains_completed": 0,
+            "blocked_request": null,
+            "crossing_train": null,
+            "snapshot": {
+              "state_version": 1,
+              "step": 0,
+              "sections": {
+                "A": {
+                  "section_id": "A",
+                  "holder": "T1",
+                  "state": "tentative"
+                },
+                "B": {
+                  "section_id": "B",
+                  "holder": "T2",
+                  "state": "tentative"
+                },
+                "C": {
+                  "section_id": "C",
+                  "holder": "T3",
+                  "state": "tentative"
+                }
+              },
+              "trains": {
+                "T1": {
+                  "train_id": "T1",
+                  "route": [
+                    "A",
+                    "B"
+                  ],
+                  "held_sections": [
+                    "A"
+                  ],
+                  "requested_section": "B",
+                  "status": "blocked",
+                  "paused": false,
+                  "completed": false,
+                  "crossing_order": null,
+                  "last_result": "blocked_on_B_by_T2"
+                },
+                "T2": {
+                  "train_id": "T2",
+                  "route": [
+                    "B",
+                    "C"
+                  ],
+                  "held_sections": [
+                    "B"
+                  ],
+                  "requested_section": "C",
+                  "status": "blocked",
+                  "paused": false,
+                  "completed": false,
+                  "crossing_order": null,
+                  "last_result": "blocked_on_C_by_T3"
+                },
+                "T3": {
+                  "train_id": "T3",
+                  "route": [
+                    "C",
+                    "A"
+                  ],
+                  "held_sections": [
+                    "C"
+                  ],
+                  "requested_section": "A",
+                  "status": "blocked",
+                  "paused": false,
+                  "completed": false,
+                  "crossing_order": null,
+                  "last_result": "blocked_on_A_by_T1"
+                }
+              },
+              "crossing_sequence": [],
+              "trains_completed": 0,
+              "deadlocked": true,
+              "all_completed": false
+            }
+          }
+        ]
+      },
+      "after": {
+        "scenario": "deadlock_triangle",
+        "priority_train": "T3",
+        "state_version": 6,
+        "step": 1,
+        "scan_order": [
+          "T1",
+          "T2",
+          "T3"
+        ],
+        "sections": {
+          "A": {
+            "section_id": "A",
+            "holder": null,
+            "state": "free"
+          },
+          "B": {
+            "section_id": "B",
+            "holder": null,
+            "state": "free"
+          },
+          "C": {
+            "section_id": "C",
+            "holder": null,
+            "state": "free"
+          }
+        },
+        "trains": {
+          "T1": {
+            "train_id": "T1",
+            "route": [
+              "A",
+              "B"
+            ],
+            "held_sections": [],
+            "requested_section": null,
+            "status": "completed",
+            "paused": false,
+            "completed": true,
+            "crossing_order": 3,
+            "last_result": "crossed_AB_order_3"
+          },
+          "T2": {
+            "train_id": "T2",
+            "route": [
+              "B",
+              "C"
+            ],
+            "held_sections": [],
+            "requested_section": null,
+            "status": "completed",
+            "paused": false,
+            "completed": true,
+            "crossing_order": 2,
+            "last_result": "crossed_BC_order_2"
+          },
+          "T3": {
+            "train_id": "T3",
+            "route": [
+              "C",
+              "A"
+            ],
+            "held_sections": [],
+            "requested_section": null,
+            "status": "completed",
+            "paused": false,
+            "completed": true,
+            "crossing_order": 1,
+            "last_result": "crossed_CA_order_1"
+          }
+        },
+        "crossing_sequence": [
+          "T3",
+          "T2",
+          "T1"
+        ],
+        "trains_completed": 3,
+        "all_completed": true,
+        "deadlocked": false,
+        "cycle_info": {
+          "cycle_detected": false,
+          "cycle_trains": [],
+          "wait_for_edges": [],
+          "summary": "No deadlock cycle detected."
+        },
+        "priority_crossing_position": 1,
+        "priority_delay": 0,
+        "events": [
+          {
+            "event_id": 1,
+            "state_version": 1,
+            "step": 0,
+            "event_type": "incident_loaded",
+            "actor": "simulator",
+            "action": "init_deadlock_triangle",
+            "result": "deadlock_cycle",
+            "message": "Deadlock loaded: T1 holds A (wants B), T2 holds B (wants C), T3 holds C (wants A).",
+            "trains_completed": 0,
+            "blocked_request": null,
+            "crossing_train": null,
+            "snapshot": {
+              "state_version": 1,
+              "step": 0,
+              "sections": {
+                "A": {
+                  "section_id": "A",
+                  "holder": "T1",
+                  "state": "tentative"
+                },
+                "B": {
+                  "section_id": "B",
+                  "holder": "T2",
+                  "state": "tentative"
+                },
+                "C": {
+                  "section_id": "C",
+                  "holder": "T3",
+                  "state": "tentative"
+                }
+              },
+              "trains": {
+                "T1": {
+                  "train_id": "T1",
+                  "route": [
+                    "A",
+                    "B"
+                  ],
+                  "held_sections": [
+                    "A"
+                  ],
+                  "requested_section": "B",
+                  "status": "blocked",
+                  "paused": false,
+                  "completed": false,
+                  "crossing_order": null,
+                  "last_result": "blocked_on_B_by_T2"
+                },
+                "T2": {
+                  "train_id": "T2",
+                  "route": [
+                    "B",
+                    "C"
+                  ],
+                  "held_sections": [
+                    "B"
+                  ],
+                  "requested_section": "C",
+                  "status": "blocked",
+                  "paused": false,
+                  "completed": false,
+                  "crossing_order": null,
+                  "last_result": "blocked_on_C_by_T3"
+                },
+                "T3": {
+                  "train_id": "T3",
+                  "route": [
+                    "C",
+                    "A"
+                  ],
+                  "held_sections": [
+                    "C"
+                  ],
+                  "requested_section": "A",
+                  "status": "blocked",
+                  "paused": false,
+                  "completed": false,
+                  "crossing_order": null,
+                  "last_result": "blocked_on_A_by_T1"
+                }
+              },
+              "crossing_sequence": [],
+              "trains_completed": 0,
+              "deadlocked": true,
+              "all_completed": false
+            }
+          },
+          {
+            "event_id": 2,
+            "state_version": 2,
+            "step": 1,
+            "event_type": "yield_applied",
+            "actor": "recovery_rule",
+            "action": "yield_tentative(T1)",
+            "result": "released_A_paused",
+            "message": "T1 yielded tentative booking A and paused until another train crosses.",
+            "trains_completed": 0,
+            "blocked_request": null,
+            "crossing_train": null,
+            "snapshot": {
+              "state_version": 2,
+              "step": 1,
+              "sections": {
+                "A": {
+                  "section_id": "A",
+                  "holder": null,
+                  "state": "free"
+                },
+                "B": {
+                  "section_id": "B",
+                  "holder": "T2",
+                  "state": "tentative"
+                },
+                "C": {
+                  "section_id": "C",
+                  "holder": "T3",
+                  "state": "tentative"
+                }
+              },
+              "trains": {
+                "T1": {
+                  "train_id": "T1",
+                  "route": [
+                    "A",
+                    "B"
+                  ],
+                  "held_sections": [],
+                  "requested_section": null,
+                  "status": "paused",
+                  "paused": true,
+                  "completed": false,
+                  "crossing_order": null,
+                  "last_result": "yielded_A_paused"
+                },
+                "T2": {
+                  "train_id": "T2",
+                  "route": [
+                    "B",
+                    "C"
+                  ],
+                  "held_sections": [
+                    "B"
+                  ],
+                  "requested_section": "C",
+                  "status": "blocked",
+                  "paused": false,
+                  "completed": false,
+                  "crossing_order": null,
+                  "last_result": "blocked_on_C_by_T3"
+                },
+                "T3": {
+                  "train_id": "T3",
+                  "route": [
+                    "C",
+                    "A"
+                  ],
+                  "held_sections": [
+                    "C"
+                  ],
+                  "requested_section": "A",
+                  "status": "holding",
+                  "paused": false,
+                  "completed": false,
+                  "crossing_order": null,
+                  "last_result": "blocked_on_A_by_T1"
+                }
+              },
+              "crossing_sequence": [],
+              "trains_completed": 0,
+              "deadlocked": false,
+              "all_completed": false
+            }
+          },
+          {
+            "event_id": 3,
+            "state_version": 3,
+            "step": 1,
+            "event_type": "crossing_started",
+            "actor": "simulator",
+            "action": "scan_reserve(T3,A)",
+            "result": "occupying_C_A",
+            "message": "T3 locked C and A and entered the junction.",
+            "trains_completed": 0,
+            "blocked_request": null,
+            "crossing_train": "T3",
+            "snapshot": {
+              "state_version": 3,
+              "step": 1,
+              "sections": {
+                "A": {
+                  "section_id": "A",
+                  "holder": "T3",
+                  "state": "occupied"
+                },
+                "B": {
+                  "section_id": "B",
+                  "holder": "T2",
+                  "state": "tentative"
+                },
+                "C": {
+                  "section_id": "C",
+                  "holder": "T3",
+                  "state": "occupied"
+                }
+              },
+              "trains": {
+                "T1": {
+                  "train_id": "T1",
+                  "route": [
+                    "A",
+                    "B"
+                  ],
+                  "held_sections": [],
+                  "requested_section": null,
+                  "status": "paused",
+                  "paused": true,
+                  "completed": false,
+                  "crossing_order": null,
+                  "last_result": "yielded_A_paused"
+                },
+                "T2": {
+                  "train_id": "T2",
+                  "route": [
+                    "B",
+                    "C"
+                  ],
+                  "held_sections": [
+                    "B"
+                  ],
+                  "requested_section": "C",
+                  "status": "blocked",
+                  "paused": false,
+                  "completed": false,
+                  "crossing_order": null,
+                  "last_result": "blocked_on_C_by_T3"
+                },
+                "T3": {
+                  "train_id": "T3",
+                  "route": [
+                    "C",
+                    "A"
+                  ],
+                  "held_sections": [
+                    "C",
+                    "A"
+                  ],
+                  "requested_section": null,
+                  "status": "crossing",
+                  "paused": false,
+                  "completed": false,
+                  "crossing_order": null,
+                  "last_result": "crossing_CA"
+                }
+              },
+              "crossing_sequence": [],
+              "trains_completed": 0,
+              "deadlocked": false,
+              "all_completed": false
+            }
+          },
+          {
+            "event_id": 4,
+            "state_version": 3,
+            "step": 1,
+            "event_type": "train_crossed",
+            "actor": "simulator",
+            "action": "complete_crossing(T3)",
+            "result": "crossed_order_1",
+            "message": "T3 crossed C->A (#1) and freed C, A. Resumed T1.",
+            "trains_completed": 1,
+            "blocked_request": null,
+            "crossing_train": "T3",
+            "snapshot": {
+              "state_version": 3,
+              "step": 1,
+              "sections": {
+                "A": {
+                  "section_id": "A",
+                  "holder": null,
+                  "state": "free"
+                },
+                "B": {
+                  "section_id": "B",
+                  "holder": "T2",
+                  "state": "tentative"
+                },
+                "C": {
+                  "section_id": "C",
+                  "holder": null,
+                  "state": "free"
+                }
+              },
+              "trains": {
+                "T1": {
+                  "train_id": "T1",
+                  "route": [
+                    "A",
+                    "B"
+                  ],
+                  "held_sections": [],
+                  "requested_section": "A",
+                  "status": "waiting",
+                  "paused": false,
+                  "completed": false,
+                  "crossing_order": null,
+                  "last_result": "resumed_after_T3_crossed"
+                },
+                "T2": {
+                  "train_id": "T2",
+                  "route": [
+                    "B",
+                    "C"
+                  ],
+                  "held_sections": [
+                    "B"
+                  ],
+                  "requested_section": "C",
+                  "status": "blocked",
+                  "paused": false,
+                  "completed": false,
+                  "crossing_order": null,
+                  "last_result": "blocked_on_C_by_T3"
+                },
+                "T3": {
+                  "train_id": "T3",
+                  "route": [
+                    "C",
+                    "A"
+                  ],
+                  "held_sections": [],
+                  "requested_section": null,
+                  "status": "completed",
+                  "paused": false,
+                  "completed": true,
+                  "crossing_order": 1,
+                  "last_result": "crossed_CA_order_1"
+                }
+              },
+              "crossing_sequence": [
+                "T3"
+              ],
+              "trains_completed": 1,
+              "deadlocked": false,
+              "all_completed": false
+            }
+          },
+          {
+            "event_id": 5,
+            "state_version": 4,
+            "step": 1,
+            "event_type": "booking_acquired",
+            "actor": "simulator",
+            "action": "scan_reserve(T1,A)",
+            "result": "reserved_A",
+            "message": "T1 reserved tentative booking on A.",
+            "trains_completed": 1,
+            "blocked_request": null,
+            "crossing_train": null,
+            "snapshot": {
+              "state_version": 4,
+              "step": 1,
+              "sections": {
+                "A": {
+                  "section_id": "A",
+                  "holder": "T1",
+                  "state": "tentative"
+                },
+                "B": {
+                  "section_id": "B",
+                  "holder": "T2",
+                  "state": "tentative"
+                },
+                "C": {
+                  "section_id": "C",
+                  "holder": null,
+                  "state": "free"
+                }
+              },
+              "trains": {
+                "T1": {
+                  "train_id": "T1",
+                  "route": [
+                    "A",
+                    "B"
+                  ],
+                  "held_sections": [
+                    "A"
+                  ],
+                  "requested_section": "B",
+                  "status": "holding",
+                  "paused": false,
+                  "completed": false,
+                  "crossing_order": null,
+                  "last_result": "reserved_A"
+                },
+                "T2": {
+                  "train_id": "T2",
+                  "route": [
+                    "B",
+                    "C"
+                  ],
+                  "held_sections": [
+                    "B"
+                  ],
+                  "requested_section": "C",
+                  "status": "blocked",
+                  "paused": false,
+                  "completed": false,
+                  "crossing_order": null,
+                  "last_result": "blocked_on_C_by_T3"
+                },
+                "T3": {
+                  "train_id": "T3",
+                  "route": [
+                    "C",
+                    "A"
+                  ],
+                  "held_sections": [],
+                  "requested_section": null,
+                  "status": "completed",
+                  "paused": false,
+                  "completed": true,
+                  "crossing_order": 1,
+                  "last_result": "crossed_CA_order_1"
+                }
+              },
+              "crossing_sequence": [
+                "T3"
+              ],
+              "trains_completed": 1,
+              "deadlocked": false,
+              "all_completed": false
+            }
+          },
+          {
+            "event_id": 6,
+            "state_version": 5,
+            "step": 1,
+            "event_type": "crossing_started",
+            "actor": "simulator",
+            "action": "scan_reserve(T2,C)",
+            "result": "occupying_B_C",
+            "message": "T2 locked B and C and entered the junction.",
+            "trains_completed": 1,
+            "blocked_request": null,
+            "crossing_train": "T2",
+            "snapshot": {
+              "state_version": 5,
+              "step": 1,
+              "sections": {
+                "A": {
+                  "section_id": "A",
+                  "holder": "T1",
+                  "state": "tentative"
+                },
+                "B": {
+                  "section_id": "B",
+                  "holder": "T2",
+                  "state": "occupied"
+                },
+                "C": {
+                  "section_id": "C",
+                  "holder": "T2",
+                  "state": "occupied"
+                }
+              },
+              "trains": {
+                "T1": {
+                  "train_id": "T1",
+                  "route": [
+                    "A",
+                    "B"
+                  ],
+                  "held_sections": [
+                    "A"
+                  ],
+                  "requested_section": "B",
+                  "status": "holding",
+                  "paused": false,
+                  "completed": false,
+                  "crossing_order": null,
+                  "last_result": "reserved_A"
+                },
+                "T2": {
+                  "train_id": "T2",
+                  "route": [
+                    "B",
+                    "C"
+                  ],
+                  "held_sections": [
+                    "B",
+                    "C"
+                  ],
+                  "requested_section": null,
+                  "status": "crossing",
+                  "paused": false,
+                  "completed": false,
+                  "crossing_order": null,
+                  "last_result": "crossing_BC"
+                },
+                "T3": {
+                  "train_id": "T3",
+                  "route": [
+                    "C",
+                    "A"
+                  ],
+                  "held_sections": [],
+                  "requested_section": null,
+                  "status": "completed",
+                  "paused": false,
+                  "completed": true,
+                  "crossing_order": 1,
+                  "last_result": "crossed_CA_order_1"
+                }
+              },
+              "crossing_sequence": [
+                "T3"
+              ],
+              "trains_completed": 1,
+              "deadlocked": false,
+              "all_completed": false
+            }
+          },
+          {
+            "event_id": 7,
+            "state_version": 5,
+            "step": 1,
+            "event_type": "train_crossed",
+            "actor": "simulator",
+            "action": "complete_crossing(T2)",
+            "result": "crossed_order_2",
+            "message": "T2 crossed B->C (#2) and freed B, C.",
+            "trains_completed": 2,
+            "blocked_request": null,
+            "crossing_train": "T2",
+            "snapshot": {
+              "state_version": 5,
+              "step": 1,
+              "sections": {
+                "A": {
+                  "section_id": "A",
+                  "holder": "T1",
+                  "state": "tentative"
+                },
+                "B": {
+                  "section_id": "B",
+                  "holder": null,
+                  "state": "free"
+                },
+                "C": {
+                  "section_id": "C",
+                  "holder": null,
+                  "state": "free"
+                }
+              },
+              "trains": {
+                "T1": {
+                  "train_id": "T1",
+                  "route": [
+                    "A",
+                    "B"
+                  ],
+                  "held_sections": [
+                    "A"
+                  ],
+                  "requested_section": "B",
+                  "status": "holding",
+                  "paused": false,
+                  "completed": false,
+                  "crossing_order": null,
+                  "last_result": "reserved_A"
+                },
+                "T2": {
+                  "train_id": "T2",
+                  "route": [
+                    "B",
+                    "C"
+                  ],
+                  "held_sections": [],
+                  "requested_section": null,
+                  "status": "completed",
+                  "paused": false,
+                  "completed": true,
+                  "crossing_order": 2,
+                  "last_result": "crossed_BC_order_2"
+                },
+                "T3": {
+                  "train_id": "T3",
+                  "route": [
+                    "C",
+                    "A"
+                  ],
+                  "held_sections": [],
+                  "requested_section": null,
+                  "status": "completed",
+                  "paused": false,
+                  "completed": true,
+                  "crossing_order": 1,
+                  "last_result": "crossed_CA_order_1"
+                }
+              },
+              "crossing_sequence": [
+                "T3",
+                "T2"
+              ],
+              "trains_completed": 2,
+              "deadlocked": false,
+              "all_completed": false
+            }
+          },
+          {
+            "event_id": 8,
+            "state_version": 6,
+            "step": 1,
+            "event_type": "crossing_started",
+            "actor": "simulator",
+            "action": "scan_reserve(T1,B)",
+            "result": "occupying_A_B",
+            "message": "T1 locked A and B and entered the junction.",
+            "trains_completed": 2,
+            "blocked_request": null,
+            "crossing_train": "T1",
+            "snapshot": {
+              "state_version": 6,
+              "step": 1,
+              "sections": {
+                "A": {
+                  "section_id": "A",
+                  "holder": "T1",
+                  "state": "occupied"
+                },
+                "B": {
+                  "section_id": "B",
+                  "holder": "T1",
+                  "state": "occupied"
+                },
+                "C": {
+                  "section_id": "C",
+                  "holder": null,
+                  "state": "free"
+                }
+              },
+              "trains": {
+                "T1": {
+                  "train_id": "T1",
+                  "route": [
+                    "A",
+                    "B"
+                  ],
+                  "held_sections": [
+                    "A",
+                    "B"
+                  ],
+                  "requested_section": null,
+                  "status": "crossing",
+                  "paused": false,
+                  "completed": false,
+                  "crossing_order": null,
+                  "last_result": "crossing_AB"
+                },
+                "T2": {
+                  "train_id": "T2",
+                  "route": [
+                    "B",
+                    "C"
+                  ],
+                  "held_sections": [],
+                  "requested_section": null,
+                  "status": "completed",
+                  "paused": false,
+                  "completed": true,
+                  "crossing_order": 2,
+                  "last_result": "crossed_BC_order_2"
+                },
+                "T3": {
+                  "train_id": "T3",
+                  "route": [
+                    "C",
+                    "A"
+                  ],
+                  "held_sections": [],
+                  "requested_section": null,
+                  "status": "completed",
+                  "paused": false,
+                  "completed": true,
+                  "crossing_order": 1,
+                  "last_result": "crossed_CA_order_1"
+                }
+              },
+              "crossing_sequence": [
+                "T3",
+                "T2"
+              ],
+              "trains_completed": 2,
+              "deadlocked": false,
+              "all_completed": false
+            }
+          },
+          {
+            "event_id": 9,
+            "state_version": 6,
+            "step": 1,
+            "event_type": "train_crossed",
+            "actor": "simulator",
+            "action": "complete_crossing(T1)",
+            "result": "crossed_order_3",
+            "message": "T1 crossed A->B (#3) and freed A, B.",
+            "trains_completed": 3,
+            "blocked_request": null,
+            "crossing_train": "T1",
+            "snapshot": {
+              "state_version": 6,
+              "step": 1,
+              "sections": {
+                "A": {
+                  "section_id": "A",
+                  "holder": null,
+                  "state": "free"
+                },
+                "B": {
+                  "section_id": "B",
+                  "holder": null,
+                  "state": "free"
+                },
+                "C": {
+                  "section_id": "C",
+                  "holder": null,
+                  "state": "free"
+                }
+              },
+              "trains": {
+                "T1": {
+                  "train_id": "T1",
+                  "route": [
+                    "A",
+                    "B"
+                  ],
+                  "held_sections": [],
+                  "requested_section": null,
+                  "status": "completed",
+                  "paused": false,
+                  "completed": true,
+                  "crossing_order": 3,
+                  "last_result": "crossed_AB_order_3"
+                },
+                "T2": {
+                  "train_id": "T2",
+                  "route": [
+                    "B",
+                    "C"
+                  ],
+                  "held_sections": [],
+                  "requested_section": null,
+                  "status": "completed",
+                  "paused": false,
+                  "completed": true,
+                  "crossing_order": 2,
+                  "last_result": "crossed_BC_order_2"
+                },
+                "T3": {
+                  "train_id": "T3",
+                  "route": [
+                    "C",
+                    "A"
+                  ],
+                  "held_sections": [],
+                  "requested_section": null,
+                  "status": "completed",
+                  "paused": false,
+                  "completed": true,
+                  "crossing_order": 1,
+                  "last_result": "crossed_CA_order_1"
+                }
+              },
+              "crossing_sequence": [
+                "T3",
+                "T2",
+                "T1"
+              ],
+              "trains_completed": 3,
+              "deadlocked": false,
+              "all_completed": true
+            }
+          }
+        ]
+      },
+      "model_success": false,
+      "assisted_success": true
+    }
+  ]
+}

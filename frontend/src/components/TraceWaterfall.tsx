@@ -1,9 +1,13 @@
+import {TokenBudget} from './TokenBudget';
 import React, { useMemo, useState } from 'react';
+import { api } from '../api';
+import { JunctionDiagram } from './JunctionDiagram';
 import { Divider } from './TimelinePanel';
 import type { AgentRunResult, CapturedSpan } from '../types';
 
 interface Props {
   run: AgentRunResult | null;
+  archiveId?:string;
   initialSpanId?: string;
 }
 
@@ -97,7 +101,7 @@ export function JsonViewer({value,base,added}:{value:Record<string,unknown>;base
     })}</div></div></div>;
 }
 
-export const TraceWaterfall: React.FC<Props> = ({ run, initialSpanId }) => {
+export const TraceWaterfall: React.FC<Props> = ({ run, initialSpanId, archiveId }) => {
   const [selectedSpanId, setSelectedSpanId] = useState<string | null>(initialSpanId ?? null);
 
   const [width,setWidth]=useState(65);
@@ -113,6 +117,20 @@ export const TraceWaterfall: React.FC<Props> = ({ run, initialSpanId }) => {
 
   const selected = spans.find((s) => s.span_id === selectedSpanId) ?? spans[0] ?? null;
 
+  const request = selected?.op === "gen_ai.chat" ? run?.model_requests?.find(r=>r.span_id ? r.span_id===selected.span_id : r.decision_index===selected.attributes["signal_zero.turn"]) : undefined;
+  const [preview,setPreview]=useState<Awaited<ReturnType<typeof api.rulePreview>>>();
+  const [tracingReplay,setTracingReplay]=useState(false);
+  const terminal=run?.model_requests?.[run.model_requests.length-1];
+  const [previewError,setPreviewError]=useState("");
+  const [frame,setFrame]=useState(0);
+  const [playing,setPlaying]=useState(false);
+  const events=run?.final_state.events??[];
+  React.useEffect(()=>{
+    if(!playing)return;
+    if(frame>=events.length-1){setPlaying(false);return}
+    const timer=window.setTimeout(()=>setFrame(f=>f+1),550);
+    return ()=>window.clearTimeout(timer);
+  },[playing,frame,events.length]);
   if (!run) {
     return (
       <div className="panel">
@@ -192,7 +210,7 @@ export const TraceWaterfall: React.FC<Props> = ({ run, initialSpanId }) => {
             {run.retries_unchanged_state}
           </div>
           <div className="kpi-sub">
-            {run.decisions_used}/{run.max_decisions} decisions used
+            {run.tool_history.length} executed tools
           </div>
         </div>
         <div className="kpi-card">
@@ -211,17 +229,17 @@ export const TraceWaterfall: React.FC<Props> = ({ run, initialSpanId }) => {
       <div className="panel">
         <div className="panel-header">
           <h3 className="panel-title">
-            Sentry Agent Trace
+            Local trace mirror
             <span className="pill">
               {run.variant}
             </span>
             <span className="pill">{run.model}</span>
           </h3>
           <div className="status-pills">
-            <span className="pill">trace: {run.trace.trace_id.slice(0, 10)}…</span>
-            <span className={`pill ${run.trace.sentry_cloud_enabled ? 'green' : 'amber'}`}>
+            <span className="pill">trace: {run.trace.trace_id}</span>
+            <span className={`pill ${run.cloud_verified ? 'green' : ''}`}>
               <span className="dot" />
-              {run.trace.sentry_cloud_enabled ? 'Sentry Cloud Sent' : 'Local SDK Capture'}
+              {run.cloud_verified ? 'Cloud lookup confirmed' : 'Cloud unconfirmed'}
             </span>
             {run.trace.sentry_trace_url && (
               <a
@@ -303,6 +321,39 @@ export const TraceWaterfall: React.FC<Props> = ({ run, initialSpanId }) => {
               );
             })}
           </div></div>
+          {archiveId && !run.all_completed && (run.model_requests?.some(r=>r.finish_reason==="length" && r.valid_tool_calls===0) || run.error==="HTTP 400: malformed tool name") && <details><summary>Alternative decision · rule replay</summary>
+            <button disabled={!!preview} onClick={()=>api.rulePreview(archiveId,run.run_id).then(setPreview).catch(e=>setPreviewError(e.message))}>Try one rule intervention</button>
+            <button disabled={tracingReplay || !!preview?.trace} onClick={async ()=>{
+              setTracingReplay(true);setPreviewError("");
+              try {setPreview(await api.traceRecovery(archiveId,run.run_id))}
+              catch(e){setPreviewError(e instanceof Error?e.message:"Recovery trace failed")}
+              finally{setTracingReplay(false)}
+            }}>{tracingReplay?"Tracing recovery...":"Trace a separate recovery replay"}</button>
+            {preview && <section aria-label="Incident summary"><h4>Incident summary</h4>
+              <dl className="incident-grid">
+                {Object.entries({
+                  "Model decision":"Failed",
+                  "Output tokens":terminal?.output_tokens?.toLocaleString()??"Unknown",
+                  "Reasoning tokens":terminal?.reasoning_tokens?.toLocaleString()??"Unknown",
+                  "Valid actions":terminal?.valid_tool_calls??"Unknown",
+                  "Recovery":preview.assisted_success?"Successful":"Incomplete",
+                  "Express priority":preview.after.priority_crossing_position===1?"Preserved":"Missed",
+                  "Additional model calls":preview.additional_model_calls
+                }).map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+              </dl>
+              <p>Yield {preview.target} / {preview.after.crossing_sequence.join(" \u2192 ")} / Express rank {preview.after.priority_crossing_position??"Unknown"} / {preview.span.duration_ms.toFixed(2)} ms</p>
+              <small>Replay {preview.replay_id}</small>
+              {preview.trace && <p>Recovery trace <code>{preview.trace.trace_id}</code> / {preview.trace.span_count} local spans
+                {preview.trace.sentry_trace_url && <a className="btn" target="_blank" rel="noreferrer" href={preview.trace.sentry_trace_url}>Open recovery in Sentry</a>}</p>}
+              {preview.trace && <dl className="recovery-spans" aria-label="Local recovery spans">{preview.trace.spans.map(sp=>
+                <div key={sp.span_id}><dt><code>{sp.op}</code></dt><dd>{sp.duration_ms.toFixed(2)} ms</dd></div>)}</dl>}
+            </section>}
+            {previewError && <p>{previewError}</p>}</details>}
+          {run.recovery?.assisted_success && <p>Model failed · Rule recovered · yielded {run.recovery.target}</p>}
+          {events[frame] && <details><summary>Recorded run · junction playback</summary>
+            <JunctionDiagram snapshot={events[frame].snapshot} priorityTrain={run.priority_train} interactive={false}/>
+            <button disabled={events.length<2} onClick={()=>{if(!playing && frame===events.length-1)setFrame(0);setPlaying(!playing)}}>{playing?"Pause":"Play recording"}</button>
+            <input type="range" aria-label="Recorded event" min={0} max={events.length-1} value={frame} onChange={e=>{setPlaying(false);setFrame(+e.target.value)}}/><p>{events[frame].message}</p></details>}
           <h4>Recorded events</h4><div className="trace-events">{run.final_state.events.map(event=>{
             const tool=spans.find(sp=>sp.op==='gen_ai.execute_tool' && event.state_version>Number(sp.attributes['signal_zero.state_version_before']) && event.state_version<=Number(sp.attributes['signal_zero.state_version_after']));
             return <button key={event.event_id} className={linked && linked!==tool?.span_id?'dim':''} onFocus={()=>setLinked(tool?.span_id??null)} onBlur={()=>setLinked(null)} onMouseEnter={()=>setLinked(tool?.span_id??null)} onMouseLeave={()=>setLinked(null)} onClick={()=>{if(tool){setSelectedSpanId(tool.span_id);setDrawer(true)}}}><code>v{event.state_version}</code>{event.message}</button>;
@@ -320,6 +371,7 @@ export const TraceWaterfall: React.FC<Props> = ({ run, initialSpanId }) => {
             <button onClick={()=>setDrawer(false)}>Close</button>
           </div>
           <div className="panel-body">
+            {selected.op==="gen_ai.chat" && <section><h4>Local request record</h4><TokenBudget output={request?.output_tokens} reasoning={request?.reasoning_tokens} cap={request?.requested_output_cap} valid={request?.valid_tool_calls} finish={request?.finish_reason}/><p>Decision {request?.decision_index??"Unknown"}</p></section>}
             {quickChips.length > 0 && (
               <div className="attr-chips">
                 {quickChips.map((chip) => (

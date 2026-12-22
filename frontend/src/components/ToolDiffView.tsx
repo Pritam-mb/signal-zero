@@ -72,6 +72,8 @@ export const ToolDiffView: React.FC<Props> = ({ diff, onRefresh }) => {
             </div>
           )}
 
+          {diff.edges_only && <details><summary>Edges-only observation preview</summary><JsonViewer value={diff.edges_only}/></details>}
+          <p>Simulator preview. A dispatcher receives this result only after an executed inspection.</p>
           <JsonViewer key={diff.scenario+diff.state_version+diff.priority_train} value={diff.cycle_aware} base={diff.baseline} added={diff.added_field}/>
 
         </div>

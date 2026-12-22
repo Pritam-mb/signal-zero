@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { api } from './api';
-import { ComparisonPanel } from './components/ComparisonPanel';
+import { ArchiveComparison, ComparisonPanel } from './components/ComparisonPanel';
 import { JunctionDiagram, TrainPanels } from './components/JunctionDiagram';
 import { Divider, SignalLamp, TimelinePanel } from './components/TimelinePanel';
 import { ToolDiffView } from './components/ToolDiffView';
@@ -46,6 +46,21 @@ export default function App() {
   const [runningAgent, setRunningAgent] = useState<string | null>(null);
   const [diff, setDiff] = useState<ObservationDiffResponse | null>(null);
   const [experiment, setExperiment] = useState<ExperimentResult | null>(null);
+  const [archives,setArchives] = useState<Record<string,string>>({});
+  const [archiveId,setArchiveId] = useState("followup-1797889252910");
+  const [records,setRecords] = useState<AgentRunResult[]>([]);
+  const failure = records.find(r=>r.model_requests?.[0]?.finish_reason==="length" && r.priority_train==="T1");
+  function inspect(run:AgentRunResult, spanId?:string) {
+    setActiveRun(run); setInitialSpanId(spanId); setTab("trace");
+  }
+  useEffect(()=>{
+    let current=true;
+    setRecords([]); setExperiment(null); setActiveRun(null); setInitialSpanId(undefined);
+    api.archive(archiveId).then(data=>{
+      if(current){ setRecords(data.runs); setExperiment(data.legacy); setActiveRun(data.runs[0]??null); }
+    }).catch(err=>{if(current)setError(err.message)});
+    return ()=>{current=false};
+  },[archiveId]);
   const [runningExperiment, setRunningExperiment] = useState(false);
   const [enumCheck, setEnumCheck] = useState<EnumCheckResult | null>(null);
 
@@ -92,7 +107,7 @@ export default function App() {
           api.health(),
           api.getState(),
           api.observationDiff('deadlock_triangle', 'T2', false),
-          api.latestExperiment(),
+          api.archives(),
           api.check90(),
         ]);
         setHealth(h);
@@ -101,12 +116,7 @@ export default function App() {
         setPriorityTrain(s.priority_train);
         setSelectedEventIdx(Math.max(0, s.events.length - 1));
         setDiff(d);
-        if (exp.exists && exp.experiment) {
-          setExperiment(exp.experiment);
-          if (exp.experiment.baseline_runs.length > 0) {
-            setActiveRun(exp.experiment.baseline_runs[0]);
-          }
-        }
+        setArchives(exp);
         setEnumCheck(e90);
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Failed to connect to backend API.');
@@ -201,7 +211,7 @@ export default function App() {
     try {
       const res = await api.runExperiment(5, priorityTrain);
       if (res.experiment) {
-        setExperiment(res.experiment);
+        setTab("trace");
         if (res.experiment.baseline_runs.length > 0) {
           setActiveRun(res.experiment.baseline_runs[0]);
         }
@@ -225,9 +235,7 @@ export default function App() {
   const eventsLen = simState?.events.length ?? 0;
   const displayedEvent = simState?.events[selectedEventIdx] ?? simState?.events[eventsLen - 1];
   const displayedSnapshot = displayedEvent?.snapshot;
-  const totalExperimentTraces = experiment
-    ? experiment.baseline_runs.length + experiment.cycle_aware_runs.length + 1
-    : 0;
+
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -302,7 +310,7 @@ export default function App() {
                 </span>
                 <span className={`pill ${health.sentry_cloud_enabled ? 'green' : 'amber'}`}>
                   <SignalLamp />
-                  {health.sentry_cloud_enabled ? 'Sentry Cloud Connected' : 'Local SDK Capture'}
+                  {health.sentry_cloud_enabled ? 'Sentry DSN configured' : 'Local SDK Capture'}
                 </span>
               </>
             )}
@@ -311,7 +319,7 @@ export default function App() {
 
                 <div className="command-bar">
                   <div className="control-group">
-                    <span className="control-label">Scenario</span>
+                    <span className="control-label">Manual scenario</span>
                     <select
                       className="ctrl-select"
                       aria-label="Scenario" disabled={busy}
@@ -356,7 +364,7 @@ export default function App() {
                   <button className="command-key" onClick={openPalette}>Commands <kbd>⌘ K</kbd></button>
                 </div>
         {/* At-a-Glance Summary Ribbon */}
-        {displayedSnapshot && (
+        {tab==='junction' && displayedSnapshot && (
           <section className="story-strip" aria-label="System summary">
             <div className={`story-cell ${displayedSnapshot.deadlocked ? 'alert' : displayedSnapshot.all_completed ? 'ok' : ''}`}>
               <span className="story-label"><SignalLamp />Junction State</span>
@@ -385,17 +393,8 @@ export default function App() {
               </span>
             </div>
             <div className="story-cell">
-              <span className="story-label"><SignalLamp />Saved Experiment</span>
-              <span className="story-val">
-                {experiment
-                  ? `${experiment.summary.baseline.successes}/${experiment.summary.baseline.runs} → ${experiment.summary.cycle_aware.successes}/${experiment.summary.cycle_aware.runs}`
-                  : '—'}
-              </span>
-              <span className="story-sub">
-                {experiment
-                  ? `${totalExperimentTraces} Sentry traces · ${experiment.summary.baseline.total_retries_unchanged_state + experiment.summary.cycle_aware.total_retries_unchanged_state} retries`
-                  : 'Baseline vs Cycle-Aware'}
-              </span>
+              <span className="story-label">Recorded runs</span>
+              <strong className="story-val">{records.length}</strong><small>{archives[archiveId]}</small>
             </div>
             <div className="story-cell">
               <span className="story-label"><SignalLamp />90-Schedule Check</span>
@@ -411,6 +410,10 @@ export default function App() {
           </section>
         )}
 
+        <div className="control-bar"><a className="btn" href="./replay.html">Read-only incident walkthrough</a><label>Evidence archive <select aria-label="Evidence archive" value={archiveId} onChange={e=>setArchiveId(e.target.value)}>
+          {Object.entries(archives).map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label><code>{archiveId}</code>
+          {failure && <button onClick={()=>inspect(failure,failure.trace.spans.find(s=>s.op==="gen_ai.chat")?.span_id)}>Inspect turn-one failure</button>}
+        </div>
         {/* Segmented Navigation Tabs */}
 
 
@@ -613,45 +616,12 @@ export default function App() {
               <button className="btn" disabled={!!runningAgent} onClick={() => handleRunAgent('edges_only')}>
                 {runningAgent === 'edges_only' ? 'Running Edges-only…' : 'New Edges-only Run'}
               </button>
-              {experiment && (
-                <>
-                  <span className="control-label" style={{ marginLeft: 8 }}>
-                    Saved Runs:
-                  </span>
-                  <select
-                    className="ctrl-select"
-                    value={activeRun?.run_id ?? ''}
-                    onChange={(e) => {
-                      const all = [
-                        ...experiment.baseline_runs,
-                        ...experiment.cycle_aware_runs,
-                        experiment.control_run,
-                      ];
-                      const found = all.find((r) => r.run_id === e.target.value);
-                      if (found) setActiveRun(found);
-                    }}
-                  >
-                    {experiment.baseline_runs.map((r) => (
-                      <option key={r.run_id} value={r.run_id}>
-                        [baseline #{r.run_index}] {r.all_completed ? 'CLEARED' : 'FAIL'} ·{' '}
-                        {r.tokens_total} tok · {r.retries_unchanged_state} retries
-                      </option>
-                    ))}
-                    {experiment.cycle_aware_runs.map((r) => (
-                      <option key={r.run_id} value={r.run_id}>
-                        [cycle_aware #{r.run_index}] {r.all_completed ? 'CLEARED' : 'FAIL'} ·{' '}
-                        {r.tokens_total} tok · {r.retries_unchanged_state} retries
-                      </option>
-                    ))}
-                    <option value={experiment.control_run.run_id}>
-                      [control] {experiment.control_run.all_completed ? 'CLEARED' : 'FAIL'} ·{' '}
-                      {experiment.control_run.tokens_total} tok
-                    </option>
-                  </select>
-                </>
-              )}
+              {activeRun && !records.some(r=>r.run_id===activeRun.run_id) && <strong>Live execution</strong>}
+              <label>Recorded run <select value={activeRun?.run_id??""} onChange={e=>{const run=records.find(r=>r.run_id===e.target.value);if(run)inspect(run)}}>
+                {activeRun && !records.some(r=>r.run_id===activeRun.run_id) && <option value={activeRun.run_id}>Latest live execution</option>}
+                {records.map(r=><option key={r.run_id} value={r.run_id}>{r.variant} / {r.priority_train} / #{r.run_index}</option>)}</select></label>
             </div>
-            <TraceWaterfall key={activeRun?.run_id} initialSpanId={initialSpanId} run={activeRun} />
+            <TraceWaterfall archiveId={records.some(r=>r.run_id===activeRun?.run_id)?archiveId:undefined} key={(activeRun?.run_id??'')+(initialSpanId??'')} initialSpanId={initialSpanId} run={activeRun} />
           </div>
         )}
 
@@ -659,7 +629,8 @@ export default function App() {
         {tab === 'diff' && <ToolDiffView diff={diff} onRefresh={handleRefreshDiff} />}
 
         {/* TAB 4: Comparison Replay & 90-Check */}
-        {tab === 'compare' && (
+        {tab === 'compare' && !experiment && <ArchiveComparison runs={records} inspect={inspect}/>}
+        {tab === 'compare' && experiment && (
           <ComparisonPanel
             experiment={experiment}
             enumCheck={enumCheck}

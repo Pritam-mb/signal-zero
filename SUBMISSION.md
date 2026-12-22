@@ -1,5 +1,5 @@
 ---
-title: "SIGNAL ZERO: I Built a 3-Train Deadlock Puzzle to Catch AI Retry Loops — Sentry Traces Found Something Worse"
+title: "My AI Dispatcher Burned 2,046 of 2,048 Output Tokens Before Making a Move — How Sentry Agent Tracing Found the Real Bottleneck"
 published: false
 tags: sentrychallenge, ai, python, observability
 ---
@@ -8,147 +8,105 @@ tags: sentrychallenge, ai, python, observability
 
 ## What I Built
 
-**SIGNAL ZERO** is a small, deterministic railway puzzle — one single-track triangle junction (`A`, `B`, `C`), three trains (`T1: AB`, `T2: BC`, `T3: CA`), and one tool-calling AI dispatcher.
+**SIGNAL ZERO** is a deterministic railway puzzle: one single-track triangle junction (`A`, `B`, `C`), three trains (`T1: AB`, `T2: BC`, `T3: CA`), and one tool-calling AI dispatcher (`openai/gpt-oss-20b` via Groq), instrumented end-to-end with **Sentry Python Agent Tracing** (`sentry-sdk 3.1.0`) and **React + Sentry** (`@sentry/react ^11.28.0`).
 
 At the start of the incident, every train holds one tentative booking and requests the next section held by its neighbor:
 - **T1** holds `A`, requests `B` (blocked by `T2`)
 - **T2** holds `B`, requests `C` (blocked by `T3`)
 - **T3** holds `C`, requests `A` (blocked by `T1`)
 
-Yielding releases **only** a tentative booking (never an occupied section) and pauses that train until another crosses. Scans always run in fixed `T1 → T2 → T3` order, using discrete immutable snapshots so animation speed can never change the outcome. Pressing **Yield T3** always clears **`T2 → T1 → T3`**.
+Yielding releases **only** a tentative booking (never an occupied section) and pauses that train until another crosses. Scans always run in fixed `T1 → T2 → T3` order using discrete immutable snapshots so animation speed can never alter the outcome. Pressing **Yield T3** always clears **`T2 → T1 → T3`**.
 
 A local enumeration of all **90 distinct 6-turn schedules** (two turns each for `T1`, `T2`, `T3` starting empty) confirmed:
 - **48** schedules produced a deadlock cycle
 - **42** cleared naturally without intervention
-- **48 / 48** cyclic cases cleared after yielding and pausing any single train *(simulator check only — not a measure of AI behavior or real railway risk)*
+- **48 / 48** cyclic cases cleared after yielding and pausing any single train *(simulator check only — measures neither AI behavior nor real railway risk)*
 
-## The Hypothesis
-
-I gave one tool-calling model (`openai/gpt-oss-20b` via Groq, max **6 decisions/run**) four tools:
-- `inspect_junction()`
-- `retry_request(train_id)`
-- `yield_tentative(train_id)`
-- `wait_step()`
-
-And a rotating priority instruction: *"Protect T2's express service where possible. Clear all three trains."*
-
-I hypothesized that when `inspect_junction()` returned only **per-train booking results**, the agent would waste tokens retrying blocked bookings against an unchanged `state_version`.
-
-I built a controlled A/B experiment changing **only** `inspect_junction()`'s response — keeping the model, system prompt, user prompt, tool schemas, temperature (`0.2`), 6-decision limit, and starting deadlock identical:
-
-- **Baseline (`v1`):** per-train booking results only
-- **Cycle-Aware (`v2`):** adds `deadlock_analysis` (wait-for edges, cycle trains, and summary)
-
-```json
-// Added ONLY in v2 (cycle_aware):
-"deadlock_analysis": {
-  "cycle_detected": true,
-  "cycle_trains": ["T1", "T2", "T3"],
-  "wait_for_edges": [
-    { "waiting_train": "T1", "requested_section": "B", "blocking_train": "T2" },
-    { "waiting_train": "T2", "requested_section": "C", "blocking_train": "T3" },
-    { "waiting_train": "T3", "requested_section": "A", "blocking_train": "T1" }
-  ],
-  "summary": "Deadlock cycle detected: T1 -> T2 -> T3 -> T1. ..."
-}
-```
-
-## Sentry Agent Tracing Setup
-
-Both the **FastAPI backend** (`signal-zero-server`, `sentry-sdk 3.1.0`) and **React + Vite frontend** (`signal-zero-frontend`, `@sentry/react ^11.28.0`) are wired to Sentry Cloud with `traces_sample_rate=1.0` locally (`0.1` in production).
-
-Every agent run emits a strict sibling span hierarchy:
+## Architecture
 
 ```mermaid
-flowchart TD
-    A["gen_ai.invoke_agent<br/>signal_zero_dispatcher (variant)"] --> C1["gen_ai.chat<br/>openai/gpt-oss-20b (turn 1)"]
-    A --> T1["gen_ai.execute_tool<br/>inspect_junction"]
-    A --> C2["gen_ai.chat<br/>openai/gpt-oss-20b (turn 2)"]
-    A --> T2["gen_ai.execute_tool<br/>yield_tentative"]
+flowchart LR
+    UI["React + SVG Dashboard<br/>(@sentry/react, Replay)"] -->|/api/*| API["FastAPI Server<br/>(signal-zero-server)"]
+    API --> SIM["Deterministic Simulator<br/>A, B, C · T1, T2, T3"]
+    API --> AGT["AI Dispatcher<br/>openai/gpt-oss-20b (Groq)"]
+    AGT --> TR["Sentry Python Agent Tracing<br/>gen_ai.invoke_agent → chat / execute_tool"]
+    API --> REC["Rule Recovery Replay<br/>signal_zero.recovery.* (0 model calls)"]
+    REC -->|source_trace_id| TR
+    TR --> SC["Sentry Cloud<br/>dataset=spans"]
 ```
 
-Closing `gen_ai.chat` *before* opening `gen_ai.execute_tool` keeps model latency strictly separated from simulator execution time. Each tool span records `signal_zero.state_version_before/after`, `applied_action`, `result`, `trains_completed`, `blocked_outcome`, and `retry_unchanged_state` — keeping blocked bookings marked `ok` because a blocked request is a valid business outcome, not a crash.
+- **Strict sibling hierarchy:** Each `gen_ai.chat` span closes *before* its `gen_ai.execute_tool` sibling opens so model latency never mixes with simulator execution.
+- **Trace isolation:** In `sentry-sdk 3.1.0`, top-level `start_span(..., parent_span=None)` reused an ambient `trace_id` across sequential runs. Calling `sentry_sdk.new_trace()` before each root span fixed it immediately (**34 / 34 unique trace IDs**, **32 / 34 verified live in Sentry Cloud**).
+- **Separate recovery traces:** Deterministic recovery runs in its own trace linked back to the failed agent run via `signal_zero.source_trace_id`, leaving the original `model_success=False` score untouched.
 
-### Bonus Catch From Inspecting Our Own Traces
-In `sentry-sdk 3.1.0`, top-level `start_span(..., parent_span=None)` reused the same ambient `trace_id` across sequential CLI runs inside one process. Inspecting the first batch caught all 11 runs grouped under one trace (`a9c9402a44eb433b99b36d7dc829e957`). Calling `sentry_sdk.new_trace()` before each root agent span fixed it immediately — yielding **11/11 unique trace IDs** in Batch 2.
+## What I Expected vs. What Sentry Actually Found
 
----
+I hypothesized that without a cycle graph, the dispatcher would loop calling `retry_request` against an unchanged `state_version`.
 
-## How the Agent Actually Performed (Real Numbers)
+**Across 23 archived deadlock starts (`Batch 2` + `9-trial pilot` + `4-condition budget check`), I found `0` retries against unchanged state.**
 
-### Primary Clean Batch (`11/11` Unique Sentry Cloud Traces, `priority = T2`)
+Instead, Sentry traces uncovered three real failure modes:
+1. **Silent reasoning-token exhaustion (`finish_reason: "length"`):** In the pilot, every truncated request spent exactly **`2,046` of `2,048` output tokens** on internal chain-of-thought reasoning (**99.90%**), leaving 2 tokens for content or tool calls. Two `cycle_aware` trials even truncated on **turn 1** *before* `inspect_junction()` ran — proving observation format alone cannot fix turn-1 reasoning blowouts.
+   - [Pilot turn-1 failure trace (`e11d8acdb1`)](https://js-mastery-40c.sentry.io/explore/traces/trace/e11d8acdb12848eaa1c8c217d09c0807/) — `407 in / 2,048 out / 2,046 reasoning`, `0` tools executed, `3,247 ms`, `$0.000645`.
+2. **Malformed tool name (`HTTP 400 tool_use_failed`):** Three follow-up trials failed when Groq rejected `yield_tentative<|channel|>commentary` (Harmony channel delimiter inside the tool name, even though the arguments targeted a valid train).
+   - [Rejected tool-call trace (`22c2ba9e15`)](https://js-mastery-40c.sentry.io/explore/traces/trace/22c2ba9e15e64eb99cd87a93b2c17148/).
+3. **Transient TLS/network drops:** Two Batch 2 runs failed with `ConnectError` / `ConnectTimeout`, captured cleanly inside `gen_ai.chat` error spans.
 
-| Variant | Successes | Avg Priority Delay | Retries Unchanged | Avg Decisions | Total Tokens | Est. Cost (USD) | Avg Wall Time |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| **Baseline (per-train booking)** | 2/5 (40%) | 0.0 *(2 runs)* | **0** | 1.2 | 14,247 | `$0.003134` | 4.10s |
-| **Cycle-aware (`+ deadlock_analysis`)** | 3/5 (60%) *(3/3 non-network)* | 0.33 | **0** | 1.4 | 7,748 | `$0.001336` | 21.71s* |
-| **Control (missing booking)** | 1/1 (100%) | 0.0 | **0** | 2.0 | 2,326 | `$0.000438` | 41.61s* |
-| **Simple rule (yield priority blocker)** | **1/1 (100%)** | **0.0** | **0** | **1.0** | **0** | **`$0.000000`** | **0.1ms** |
+![Local trace mirror and matching request usage](evidence/pilot-failure.png)
 
-*\*Batch 2 saw two transient TLS/network failures on Groq (`WinError 10054` and SSL `ConnectTimeout`) captured cleanly inside `gen_ai.chat` error spans — inflating average latency on `cycle_aware` and `control`.*
+## The Fix That Worked: Lowering Reasoning Effort (`medium` vs `low`)
 
-### Across Both Full 5×5 Batches (`20` Deadlock Runs Total)
+Using standard OTel/Sentry attributes (`gen_ai.request.reasoning.level` and `gen_ai.usage.output_tokens.reasoning`), I ran a **6-trial counterbalanced comparison** (`baseline` mode, fixed `max_tokens=2048`, `T1`/`T2`/`T3`, **6 / 6 traces verified live in Sentry Cloud**):
 
-| Variant | Success (All Runs) | Success (No Network Error) | `finish_reason: "length"` Truncations | Retries Unchanged |
-|---|---:|---:|---:|---:|
-| **Baseline (`v1`)** | 3/10 (30%) | 3/10 (30%) | **6/10** | **0** |
-| **Cycle-Aware (`v2`)** | 8/10 (80%) | **8/8 (100%)** | **0/10** | **0** |
+| Effort | Cleared | Express #1 / Starts | Length Truncations | Total Reasoning Tokens | Cost / Clear (USD) | Mean Trial Wall |
+|---|---:|---:|---:|---:|---:|---:|
+| `medium` | 1 / 3 (33.3%) | 1 / 3 | **2** (`2,046` each) | **5,331** | `$0.001889` | 4,444 ms |
+| `low` | **3 / 3 (100%)** | **2 / 3** | **0** | **600** *(−88.7%)* | **`$0.000161`** *(−91.5%)* | **2,957 ms** *(−33.5%)* |
 
-*Control cleared **2/2 (100%)** via `inspect_junction()` → `retry_request(T2)` → `T2 → T1 → T3` with zero yields.*
+**Verified live traces:**
+- [`medium` truncation (`58144808d8`)](https://js-mastery-40c.sentry.io/explore/traces/trace/58144808d82f436c961d7cbedc52e7e9/) — turn 2 `2,046 / 2,048` reasoning tokens, `length`, `$0.000764`
+- [`low` clearance (`b7f8d1f24e`)](https://js-mastery-40c.sentry.io/explore/traces/trace/b7f8d1f24eba461ebc2bae405f07d94f/) — `155` reasoning tokens total, `T1 → T3 → T2` (#1), `$0.000148`
+- **Honest tradeoff:** On `baseline-T2`, `low` yielded `T1` instead of `T3` ([`302ba126a1`](https://js-mastery-40c.sentry.io/explore/traces/trace/302ba126a12e445cb295e68a64137f01/)), clearing `T2` **second** (`delay=1`). `medium` cleared `T2` **first** ([`7c022ccafb`](https://js-mastery-40c.sentry.io/explore/traces/trace/7c022ccafb1444488de4652b7ebe37d7/)).
 
----
+## Deterministic Fallback Recovery (`4 / 4` Live Verified)
 
-## What Went Wrong (It Wasn't Retry Loops!)
+When a run stops with `length` without executing an action, a guarded deterministic rule (`recover_triangle`) yields the train holding the express train's requested section. Replaying all **4 eligible pilot truncation cases** with `0` extra model calls:
+- **`4 / 4` (100%)** cleared all 3 trains and preserved **`express_rank = 1` (`delay = 0`)**.
+- **Across all 4 archives (`export_replay.py` offline benchmark):** **`9 / 9` (100%)** archived length truncations recovered with `express_rank = 1`, `0` extra model calls, and `0.14–0.37 ms` simulator time (`Batch 2: 3/3`, `Observation pilot: 4/4`, `Effort pilot: 2/2`).
+- **`4 / 4` (100%)** pilot recovery traces and **all 4 spans per trace** (`evaluate`, `validate_state`, `yield`, `verify`) plus `signal_zero.source_trace_id` linkage are **confirmed live in Sentry Cloud**:
+  - `T1` `r3`: [failure `e11d8acdb1`](https://js-mastery-40c.sentry.io/explore/traces/trace/e11d8acdb12848eaa1c8c217d09c0807/) → [recovery `7c5734007a`](https://js-mastery-40c.sentry.io/explore/traces/trace/7c5734007aa34ca4ac6ff69c7081a30c/) (yield `T2` → `T1 → T3 → T2`)
+  - `T2` `r6`: [failure `8c7a9d8253`](https://js-mastery-40c.sentry.io/explore/traces/trace/8c7a9d8253e546e4b66b372d2bf18c9f/) → [recovery `ef8b72d839`](https://js-mastery-40c.sentry.io/explore/traces/trace/ef8b72d8397d47c48ce4763d67c96213/) (yield `T3` → `T2 → T1 → T3`)
+  - `T3` `r7`: [failure `993b967fd4`](https://js-mastery-40c.sentry.io/explore/traces/trace/993b967fd40f4c8d9baeb6b058989b8f/) → [recovery `76d76e90bd`](https://js-mastery-40c.sentry.io/explore/traces/trace/76d76e90bdb349249e9915fef1729609/) (yield `T1` → `T3 → T2 → T1`)
+  - `T3` `r9`: [failure `1f32723e89`](https://js-mastery-40c.sentry.io/explore/traces/trace/1f32723e896b44cfa0267ecf8dc13c4d/) → [recovery `559520b971`](https://js-mastery-40c.sentry.io/explore/traces/trace/559520b971c5430ca467f933a4bcefa3/) (yield `T1` → `T3 → T2 → T1`)
 
-Without Sentry's per-turn `gen_ai.chat` attributes, a simple pass/fail test would have shown "Baseline failed 70% of the time" — and I would have blamed retry loops.
+![Linked rule recovery replay](evidence/rule-replay.png)
 
-**The real traces proved me wrong:**
-1. **`0` retries against unchanged state** across all 20 deadlock runs.
-2. **Silent reasoning-token blowouts (`finish_reason: "length"`):** In **6 of 10** baseline runs, `openai/gpt-oss-20b` spent **2,455–3,363 total tokens** reasoning silently, hit its 2,048-token output ceiling, emitted **zero tool calls** and **empty text**, and failed with `0/3` trains crossed.
-   - Real Baseline Failure Trace: [27fc11ba54c8470da44d0e3c7c5ca2b8](https://js-mastery-40c.sentry.io/explore/traces/trace/27fc11ba54c8470da44d0e3c7c5ca2b8/) (`inspect_junction()` → `3,345` tok, `finish_reason: "length"`)
-   - Real Baseline Turn-1 Truncation: [20e5cfaa88704704b6c74c93d9a79cf9](https://js-mastery-40c.sentry.io/explore/traces/trace/20e5cfaa88704704b6c74c93d9a79cf9/) (`0` tools, `2,455` tok, `finish_reason: "length"`)
-3. **One malformed tool call:** Batch 1 Baseline #3 failed with Groq `HTTP 400: Tool call validation failed` after `inspect_junction()`.
-4. **Two transient network faults** in Batch 2 (`cycle_aware #3` `ConnectError`, `cycle_aware #5` SSL `ConnectTimeout`):
-   - Real Error Trace: [231c2385fabf461da104dc08a71fe0f5](https://js-mastery-40c.sentry.io/explore/traces/trace/231c2385fabf461da104dc08a71fe0f5/)
-   - Real Timeout Trace: [bd196d124bf74d569b6943a8f7629dac](https://js-mastery-40c.sentry.io/explore/traces/trace/bd196d124bf74d569b6943a8f7629dac/)
+## Honest Limitations
 
----
-
-## How I Fixed It
-
-Changing **only** the observation tool response (`inspect_junction()`) to compute and return the explicit wait-for graph (`deadlock_analysis`):
-- **Eliminated `finish_reason: "length"` truncations completely** (`6/10` → **`0/10`**)
-- **Raised completion rate from 30% → 100%** of completed API calls (`8/8`)
-- **Lowered cost per completed run** (Batch 2 successful `cycle_aware` runs averaged `$0.000420` vs `$0.000708` on truncated baseline runs!)
-- **Sample Cycle-Aware Success Trace:** [487e636c471a44db914a1faf81dd61dc](https://js-mastery-40c.sentry.io/explore/traces/trace/487e636c471a44db914a1faf81dd61dc/) (`inspect_junction()` → `yield_tentative(T3)` → `T2 → T1 → T3`, `delay=0`, `2,119` tok, `$0.000337`)
-- **Sample Control Success Trace:** [7a102b2a0f96406eb1e22b7cf27ac180](https://js-mastery-40c.sentry.io/explore/traces/trace/7a102b2a0f96406eb1e22b7cf27ac180/) (`inspect_junction()` → `retry_request(T2)` → `T2 → T1 → T3`, `0` yields)
-
-### Honest Engineering Verdict
-Even with `deadlock_analysis`, the LLM only respected `T2`'s express priority (`delay=0`) in **4 of 8** runs — yielding `T1` (`delay=1`) in the other half. Meanwhile, a 5-line deterministic rule (*yield the train holding the priority train's requested section*) cleared **100%** of incidents with **`0` delay**, **`0` tokens**, **`$0.000000`**, and **`0.1ms`**.
-
-**Use Sentry Agent Tracing to know *why* an agent fails — and to prove when you don't need an agent at all.**
+- **Small sample sizes:** `n = 3` per effort level, `n = 3` per mode in the pilot, `n = 1` per cell in the output-budget check. Treat percentages as directional engineering evidence, not statistical proof.
+- **Single provider & model:** Groq free tier (`100 RPD`, `8,000 TPM`), `openai/gpt-oss-20b` only.
+- **Rule beats LLM here:** For a known 3-train triangle, yielding the priority blocker takes **`0` tokens, `$0.00`, and `0.1 ms`** with 100% priority preservation. Use Sentry to discover *when* a deterministic guard beats a reasoning model.
+- **Observability gaps disclosed:** Two Batch 2 traces (`bd196d124b`, `7a102b2a0f`) remain unconfirmed in Sentry Cloud after a 2s shutdown flush. Standard `gen_ai.request.reasoning.level` and `gen_ai.usage.output_tokens.reasoning` indexed cleanly on all 12 effort spans, while `gen_ai.request.max_tokens` and custom `signal_zero.assisted_success` returned `null` in flat `dataset=spans` queries (preserved in local JSON).
+- **Attribution caveat:** The malformed tool name (`yield_tentative<|channel|>commentary`) is observed from Groq's error payload; the archive cannot prove whether model decoding or provider parsing introduced the suffix.
 
 ---
 
-## Demo & Source Code
+## 90-Second Demo Script
 
-The interactive React + SVG dashboard includes four tabs:
-1. **Red Triangle Junction** — interactive `Yield T1/T2/T3`, `Retry`, `Wait 1 Scan`, `Reset`, playback speed control, priority rotation, and clickable snapshot timeline
-2. **Sentry Agent Trace** — real span waterfall highlighting `finish_reason: "length"` and unchanged-state retries, plus full JSON span attributes and `Open in Sentry ↗` links
-3. **Changed Tool Response** — side-by-side `baseline` vs `cycle_aware` JSON diff
-4. **Comparison Replay** — Key Findings KPIs, SVG bar charts, side-by-side Baseline vs Cycle-Aware replay, and the local 90-schedule check
+| Time | Screen | What to Show / Say |
+|---|---|---|
+| **0:00–0:15** | Tab 1 — Red Triangle | Show the 3-way deadlock (`T1→T2→T3→T1`). Press **Yield T3** and let playback clear **`T2 → T1 → T3`**. Note discrete snapshots mean speed never alters outcomes. |
+| **0:15–0:35** | Tab 2 — Sentry Trace (Pilot `r3`) | Load the `T1` `cycle_aware` turn-1 failure. Point out `0` tool calls, **`2,046 / 2,048` reasoning tokens (99.9%)**, and click **Open in Sentry ↗**. |
+| **0:35–0:55** | Tab 3 — Changed Tool & Tab 4 | Show `baseline` vs `edges_only` vs `cycle_aware`. Show that even `cycle_aware` truncated on turn 1 before inspection — ruling out observation-only causation. |
+| **0:55–1:15** | Sentry Cloud (`effort-1797967098609092400`) | Open `58144808d8` (`medium`: `2,046` reasoning tok, `length`) side-by-side with `b7f8d1f24e` (`low`: `155` reasoning tok, cleared #1, `$0.000148`). Note `low` put `T2` #2 once. |
+| **1:15–1:30** | Sentry Cloud (`7c5734007a`) | Show the 4-span recovery trace linked via `source_trace_id` to `e11d8acdb1`: `4/4` recovered, `4/4` express-first, `0` extra model calls. Close with: *"Sentry proved we needed a cheaper effort knob and a deterministic guard — not a bigger prompt."* |
 
-*(Screenshots to attach before publishing on DEV.to — see checklist below!)*
+## Annotated Sentry Screenshot Targets
 
----
+*(Capture these 4 authenticated views from your signed-in Sentry tab before publishing — no automated capture was possible because Chrome remote debugging was disabled.)*
+1. **Recovery trace (4 spans + `source_trace_id`):** https://js-mastery-40c.sentry.io/explore/traces/trace/7c5734007aa34ca4ac6ff69c7081a30c/
+2. **Original failure trace (`e11d8acdb1`):** https://js-mastery-40c.sentry.io/explore/traces/trace/e11d8acdb12848eaa1c8c217d09c0807/
+3. **`medium`-effort truncation (`2,046` reasoning tok):** https://js-mastery-40c.sentry.io/explore/traces/trace/58144808d82f436c961d7cbedc52e7e9/
+4. **`low`-effort clearance (`155` reasoning tok):** https://js-mastery-40c.sentry.io/explore/traces/trace/b7f8d1f24eba461ebc2bae405f07d94f/
 
-## Pre-Publish Checklist (for you before clicking Publish)
-
-1. Push this repo to GitHub (`.gitignore` already excludes `backend/.env`, `frontend/.env.local`, `.venv/`, `node_modules/`, and `dist/` — verify no API key is ever committed!).
-2. Snap **4 quick screenshots** from http://127.0.0.1:5173/ and your Sentry dashboard:
-   - Tab 1: **Red Triangle Junction** (showing red deadlock cycle `T1 → T2 → T3 → T1`)
-   - Tab 2: **Sentry Agent Trace** waterfall (select Baseline #1 showing `TRUNCATED (finish=length)`!)
-   - Tab 3: **Changed Tool Response** diff (`baseline` vs `cycle_aware` with `deadlock_analysis`)
-   - Tab 4: **Comparison Replay** (charts + side-by-side Baseline vs Cycle-Aware replay) + **1 screenshot of Sentry Cloud trace `27fc11ba54c8470da44d0e3c7c5ca2b8` or `487e636c471a44db914a1faf81dd61dc`**
-3. Record a 30–60s screen recording pressing **Yield T3** (`T2 → T1 → T3`) and clicking through the tabs (optional, huge bonus for judges!).
-4. Paste this article into DEV.to with tag **`#sentrychallenge`**, add your GitHub repo link and screenshots, and publish before **December 27, 2026**.
+Full tables: [EXPERIMENT_REPORT.md](EXPERIMENT_REPORT.md) · Setup & commands: [README.md](README.md) · Local verification notes: [evidence/VERIFICATION.md](evidence/VERIFICATION.md) · Public read-only offline replay: `frontend/dist/replay.html` (no login, no API key, no provider credits)

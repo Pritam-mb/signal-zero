@@ -1,0 +1,245 @@
+{
+  "effort_archive": "effort-1797967098609092400",
+  "effort": [
+    {
+      "run_id": "sz-baseline-deadlock_triangle-pT1-r1-723785",
+      "trace_id": "58144808d82f436c961d7cbedc52e7e9",
+      "in_sentry": true,
+      "span_count": 6,
+      "chat_spans": [
+        {
+          "trace": "58144808d82f436c961d7cbedc52e7e9",
+          "span.op": "gen_ai.chat",
+          "span.description": "chat openai/gpt-oss-20b",
+          "id": "8307f1081e7a66df",
+          "span.duration": 1993.470907,
+          "gen_ai.request.max_tokens": null,
+          "gen_ai.request.reasoning.level": "medium",
+          "gen_ai.usage.input_tokens": 407,
+          "gen_ai.usage.output_tokens": 209,
+          "gen_ai.usage.output_tokens.reasoning": 189,
+          "gen_ai.usage.reasoning_output_tokens": null,
+          "gen_ai.response.finish_reasons": null,
+          "error.type": null,
+          "project.name": "signal-zero-server"
+        },
+        {
+          "trace": "58144808d82f436c961d7cbedc52e7e9",
+          "span.op": "gen_ai.chat",
+          "span.description": "chat openai/gpt-oss-20b",
+          "id": "95bb7693d84a2633",
+          "span.duration": 4010.112047,
+          "gen_ai.request.max_tokens": null,
+          "gen_ai.request.reasoning.level": "medium",
+          "gen_ai.usage.input_tokens": 758,
+          "gen_ai.usage.output_tokens": 2048,
+          "gen_ai.usage.output_tokens.reasoning": 2046,
+          "gen_ai.usage.reasoning_output_tokens": null,
+          "gen_ai.response.finish_reasons": null,
+          "error.type": null,
+          "project.name": "signal-zero-server"
+        }
+      ]
+    },
+    {
+      "run_id": "sz-baseline-deadlock_triangle-pT1-r2-04eb23",
+      "trace_id": "b7f8d1f24eba461ebc2bae405f07d94f",
+      "in_sentry": true,
+      "span_count": 7,
+      "chat_spans": [
+        {
+          "trace": "b7f8d1f24eba461ebc2bae405f07d94f",
+          "span.op": "gen_ai.chat",
+          "span.description": "chat openai/gpt-oss-20b",
+          "id": "83355d778bae2b23",
+          "span.duration": 1966.268063,
+          "gen_ai.request.max_tokens": null,
+          "gen_ai.request.reasoning.level": "low",
+          "gen_ai.usage.input_tokens": 407,
+          "gen_ai.usage.output_tokens": 47,
+          "gen_ai.usage.output_tokens.reasoning": 27,
+          "gen_ai.usage.reasoning_output_tokens": null,
+          "gen_ai.response.finish_reasons": null,
+          "error.type": null,
+          "project.name": "signal-zero-server"
+        },
+        {
+          "trace": "b7f8d1f24eba461ebc2bae405f07d94f",
+          "span.op": "gen_ai.chat",
+          "span.description": "chat openai/gpt-oss-20b",
+          "id": "862bfbfb3aedcdb2",
+          "span.duration": 1753.077984,
+          "gen_ai.request.max_tokens": null,
+          "gen_ai.request.reasoning.level": "low",
+          "gen_ai.usage.input_tokens": 758,
+          "gen_ai.usage.output_tokens": 156,
+          "gen_ai.usage.output_tokens.reasoning": 128,
+          "gen_ai.usage.reasoning_output_tokens": null,
+          "gen_ai.response.finish_reasons": null,
+          "error.type": null,
+          "project.name": "signal-zero-server"
+        }
+      ]
+    },
+    {
+      "run_id": "sz-baseline-deadlock_triangle-pT2-r3-693a2b",
+      "trace_id": "302ba126a12e445cb295e68a64137f01",
+      "in_sentry": true,
+      "span_count": 7,
+      "chat_spans": [
+        {
+          "trace": "302ba126a12e445cb295e68a64137f01",
+          "span.op": "gen_ai.chat",
+          "span.description": "chat openai/gpt-oss-20b",
+          "id": "9ce018f03d20da90",
+          "span.duration": 1604.027987,
+          "gen_ai.request.max_tokens": null,
+          "gen_ai.request.reasoning.level": "low",
+          "gen_ai.usage.input_tokens": 407,
+          "gen_ai.usage.output_tokens": 123,
+          "gen_ai.usage.output_tokens.reasoning": 103,
+          "gen_ai.usage.reasoning_output_tokens": null,
+          "gen_ai.response.finish_reasons": null,
+          "error.type": null,
+          "project.name": "signal-zero-server"
+        },
+        {
+          "trace": "302ba126a12e445cb295e68a64137f01",
+          "span.op": "gen_ai.chat",
+          "span.description": "chat openai/gpt-oss-20b",
+          "id": "846210d6f82ac0a7",
+          "span.duration": 1372.518063,
+          "gen_ai.request.max_tokens": null,
+          "gen_ai.request.reasoning.level": "low",
+          "gen_ai.usage.input_tokens": 758,
+          "gen_ai.usage.output_tokens": 67,
+          "gen_ai.usage.output_tokens.reasoning": 42,
+          "gen_ai.usage.reasoning_output_tokens": null,
+          "gen_ai.response.finish_reasons": null,
+          "error.type": null,
+          "project.name": "signal-zero-server"
+        }
+      ]
+    },
+    {
+      "run_id": "sz-baseline-deadlock_triangle-pT2-r4-c78628",
+      "trace_id": "7c022ccafb1444488de4652b7ebe37d7",
+      "in_sentry": true,
+      "span_count": 7,
+      "chat_spans": [
+        {
+          "trace": "7c022ccafb1444488de4652b7ebe37d7",
+          "span.op": "gen_ai.chat",
+          "span.description": "chat openai/gpt-oss-20b",
+          "id": "8bd80997cbdf942b",
+          "span.duration": 1308.826208,
+          "gen_ai.request.max_tokens": null,
+          "gen_ai.request.reasoning.level": "medium",
+          "gen_ai.usage.input_tokens": 407,
+          "gen_ai.usage.output_tokens": 139,
+          "gen_ai.usage.output_tokens.reasoning": 119,
+          "gen_ai.usage.reasoning_output_tokens": null,
+          "gen_ai.response.finish_reasons": null,
+          "error.type": null,
+          "project.name": "signal-zero-server"
+        },
+        {
+          "trace": "7c022ccafb1444488de4652b7ebe37d7",
+          "span.op": "gen_ai.chat",
+          "span.description": "chat openai/gpt-oss-20b",
+          "id": "af9aa43da2b793bd",
+          "span.duration": 1691.54191,
+          "gen_ai.request.max_tokens": null,
+          "gen_ai.request.reasoning.level": "medium",
+          "gen_ai.usage.input_tokens": 758,
+          "gen_ai.usage.output_tokens": 705,
+          "gen_ai.usage.output_tokens.reasoning": 677,
+          "gen_ai.usage.reasoning_output_tokens": null,
+          "gen_ai.response.finish_reasons": null,
+          "error.type": null,
+          "project.name": "signal-zero-server"
+        }
+      ]
+    },
+    {
+      "run_id": "sz-baseline-deadlock_triangle-pT3-r5-6a3538",
+      "trace_id": "cde97928d75a466c8b6522c4eb3ff03e",
+      "in_sentry": true,
+      "span_count": 6,
+      "chat_spans": [
+        {
+          "trace": "cde97928d75a466c8b6522c4eb3ff03e",
+          "span.op": "gen_ai.chat",
+          "span.description": "chat openai/gpt-oss-20b",
+          "id": "a7ca45c299615627",
+          "span.duration": 1272.876978,
+          "gen_ai.request.max_tokens": null,
+          "gen_ai.request.reasoning.level": "medium",
+          "gen_ai.usage.input_tokens": 407,
+          "gen_ai.usage.output_tokens": 274,
+          "gen_ai.usage.output_tokens.reasoning": 254,
+          "gen_ai.usage.reasoning_output_tokens": null,
+          "gen_ai.response.finish_reasons": null,
+          "error.type": null,
+          "project.name": "signal-zero-server"
+        },
+        {
+          "trace": "cde97928d75a466c8b6522c4eb3ff03e",
+          "span.op": "gen_ai.chat",
+          "span.description": "chat openai/gpt-oss-20b",
+          "id": "a2318cea36519e71",
+          "span.duration": 3039.240837,
+          "gen_ai.request.max_tokens": null,
+          "gen_ai.request.reasoning.level": "medium",
+          "gen_ai.usage.input_tokens": 758,
+          "gen_ai.usage.output_tokens": 2048,
+          "gen_ai.usage.output_tokens.reasoning": 2046,
+          "gen_ai.usage.reasoning_output_tokens": null,
+          "gen_ai.response.finish_reasons": null,
+          "error.type": null,
+          "project.name": "signal-zero-server"
+        }
+      ]
+    },
+    {
+      "run_id": "sz-baseline-deadlock_triangle-pT3-r6-e0bddc",
+      "trace_id": "de0c43a2cf8f4251bb74b09856f3626a",
+      "in_sentry": true,
+      "span_count": 7,
+      "chat_spans": [
+        {
+          "trace": "de0c43a2cf8f4251bb74b09856f3626a",
+          "span.op": "gen_ai.chat",
+          "span.description": "chat openai/gpt-oss-20b",
+          "id": "adf9dcbe72340278",
+          "span.duration": 923.013926,
+          "gen_ai.request.max_tokens": null,
+          "gen_ai.request.reasoning.level": "low",
+          "gen_ai.usage.input_tokens": 407,
+          "gen_ai.usage.output_tokens": 107,
+          "gen_ai.usage.output_tokens.reasoning": 87,
+          "gen_ai.usage.reasoning_output_tokens": null,
+          "gen_ai.response.finish_reasons": null,
+          "error.type": null,
+          "project.name": "signal-zero-server"
+        },
+        {
+          "trace": "de0c43a2cf8f4251bb74b09856f3626a",
+          "span.op": "gen_ai.chat",
+          "span.description": "chat openai/gpt-oss-20b",
+          "id": "9e7d1699b5edb7b0",
+          "span.duration": 1241.527081,
+          "gen_ai.request.max_tokens": null,
+          "gen_ai.request.reasoning.level": "low",
+          "gen_ai.usage.input_tokens": 758,
+          "gen_ai.usage.output_tokens": 241,
+          "gen_ai.usage.output_tokens.reasoning": 213,
+          "gen_ai.usage.reasoning_output_tokens": null,
+          "gen_ai.response.finish_reasons": null,
+          "error.type": null,
+          "project.name": "signal-zero-server"
+        }
+      ]
+    }
+  ]
+}

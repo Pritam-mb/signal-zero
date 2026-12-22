@@ -1,3 +1,9 @@
+## Recording the failure
+
+Start with the observation pilot. **Inspect turn-one failure** opens the matching chat and local request record. Expand recorded playback to see its single frozen frame. A successful recorded run uses the same scrubber and the exact saved crossing events. The manual junction is independent.
+
+**Comparison** lists the selected follow-up trials with output, express rank, and action source. Choose the output bar to inspect the corresponding request. The saved lookup determines cloud confirmation. The Changed Tool view previews observations available after inspection.
+
 # SIGNAL ZERO — Complete UI Design & Frontend Handoff Overview
 
 Use this specification to hand off the **SIGNAL ZERO** UI to a designer or frontend engineer. It documents the product goal, hard constraints, screen-by-screen anatomy, interactive states, data contracts, backend API, real metrics, and verification checklist.
@@ -193,7 +199,7 @@ Use this specification to hand off the **SIGNAL ZERO** UI to a designer or front
 - **4 Dynamic Key Findings KPI Cards:**
   - `Success Lift` (`40% → 60%`, etc.)
   - `Length Truncations` (`3 → 0` + API errors + total retries)
-  - `Cost Delta` (e.g., `-57%` with raw totals)
+  - `Cost Delta` (show usage coverage alongside raw totals)
   - `Latency Delta` (percent & average seconds)
 - **3 Inline Bar Charts:**
   - `Success Rate` (4 rows: Baseline red, Cycle-Aware emerald, Control blue, Simple Rule gold)
@@ -250,7 +256,7 @@ From the live saved run in [backend/results/latest_experiment.json](file:///c:/U
 If someone is polishing or redesigning this UI further, these are the highest-value upgrades:
 1. **Animated train movement along tracks** during discrete step playback (purely visual interpolation between immutable `CoreSnapshot` states — never changing state order).
 2. **Keyboard shortcuts** on Tab 1 (`Space` = Play/Pause, `←/→` = step timeline, `R` = Reset, `1/2/3` = Yield T1/T2/T3).
-3. **True inline SVG / canvas comparison view** for `finish_reason: "length"` vs `tool_calls` output-token usage across all 10 runs (visually dramatizing the 2,048-token ceiling!).
+3. **True inline SVG / canvas comparison view** for `finish_reason: "length"` vs `tool_calls` output-token usage across all 10 runs (visually dramatizing the observed output of 2,048 tokens).
 4. **One-click "Screenshot / Presentation Mode"** hiding dev controls and centering the diagram + key numbers in a 16:9 frame for DEV.to cover image & demo video.
 5. **Mobile polish** (`390px` viewport): ensure the SVG triangle labels stay legible, tables scroll horizontally cleanly, and the tab bar doesn't crowd.
 6. **Code-splitting** (Rollup flagged a minor `>500 kB` chunk warning after adding `@sentry/react` — easily silenced with `manualChunks` in `vite.config.ts`).

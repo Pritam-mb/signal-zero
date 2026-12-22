@@ -97,6 +97,8 @@ class CapturedSpan:
         self._sentry_span = sentry_span
 
     def set_data(self, key: str, value: Any) -> None:
+        if value is None:
+            return
         self.attributes[key] = value
         if self._sentry_span is not None:
             try:
@@ -178,22 +180,27 @@ class TraceRecorder:
                 }
                 if is_root:
                     kwargs["parent_span"] = None
-                with sentry_sdk.start_span(**kwargs) as sp:
-                    yield sp
+                context = sentry_sdk.start_span(**kwargs)
             except TypeError:
-                with sentry_sdk.start_span(op=op, name=name) as sp:
-                    yield sp
+                context = sentry_sdk.start_span(op=op, name=name)
+            with context as sp:
+                yield sp
         else:
             yield None
 
+    def start_agent_span(self, name: str, attributes: dict[str, Any] | None = None):
+        return self.start_root_span(name, OP.GEN_AI_INVOKE_AGENT, attributes)
+
     @contextmanager
-    def start_agent_span(
+    def start_root_span(
         self,
         name: str,
+        op: str,
         attributes: dict[str, Any] | None = None,
     ) -> Iterator[CapturedSpan]:
-        set_conversation_id(self.conversation_id)
-        with self._open_sdk_span(op=OP.GEN_AI_INVOKE_AGENT, name=name, is_root=True) as txn:
+        if op == OP.GEN_AI_INVOKE_AGENT:
+            set_conversation_id(self.conversation_id)
+        with self._open_sdk_span(op=op, name=name, is_root=True) as txn:
             real_trace_id = getattr(txn, "trace_id", None)
             if real_trace_id:
                 self.trace_id = real_trace_id
@@ -202,15 +209,16 @@ class TraceRecorder:
                 trace_id=self.trace_id,
                 span_id=real_span_id,
                 parent_span_id=None,
-                op=OP.GEN_AI_INVOKE_AGENT,
+                op=op,
                 name=name,
                 start_epoch_ms=time.time() * 1000.0,
                 rel_start_ms=self._rel_ms(),
                 sentry_span=txn,
             )
-            captured.set_data("sentry.op", OP.GEN_AI_INVOKE_AGENT)
-            captured.set_data("gen_ai.operation.name", "invoke_agent")
-            captured.set_data("gen_ai.conversation.id", self.conversation_id)
+            captured.set_data("sentry.op", op)
+            if op == OP.GEN_AI_INVOKE_AGENT:
+                captured.set_data("gen_ai.operation.name", "invoke_agent")
+                captured.set_data("gen_ai.conversation.id", self.conversation_id)
             if attributes:
                 for k, v in attributes.items():
                     captured.set_data(k, v)
@@ -221,14 +229,13 @@ class TraceRecorder:
                 yield captured
             except Exception as exc:
                 captured.set_status("error")
-                captured.set_data("error.type", type(exc).__name__)
-                captured.set_data("error.message", str(exc))
+                if "error.type" not in captured.attributes:
+                    captured.set_data("error.type", type(exc).__name__)
                 raise
             finally:
                 captured.duration_ms = (time.perf_counter() - t0) * 1000.0
                 self._stack.pop()
-                if self.sentry_cloud_enabled:
-                    sentry_sdk.flush(timeout=2.0)
+
 
     @contextmanager
     def start_child_span(
@@ -261,8 +268,8 @@ class TraceRecorder:
                 yield captured
             except Exception as exc:
                 captured.set_status("error")
-                captured.set_data("error.type", type(exc).__name__)
-                captured.set_data("error.message", str(exc))
+                if "error.type" not in captured.attributes:
+                    captured.set_data("error.type", type(exc).__name__)
                 raise
             finally:
                 captured.duration_ms = (time.perf_counter() - t0) * 1000.0
@@ -289,3 +296,9 @@ class TraceRecorder:
 
 def serialize_for_span(value: Any) -> str:
     return _safe_json(value)
+
+
+def flush_batch() -> None:
+    if is_sentry_cloud_enabled():
+        sentry_sdk.flush(timeout=10)
+        print("Sentry flush returned. Remote ingestion requires a separate lookup.")

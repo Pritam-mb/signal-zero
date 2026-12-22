@@ -31,9 +31,10 @@ from app.simulator import (
     ObservationMode,
     ScenarioId,
     TrainId,
+    recover_triangle,
     run_priority_holder_rule,
 )
-from app.tracing import TraceRecorder, serialize_for_span
+from app.tracing import TraceRecorder, serialize_for_span, flush_batch
 
 SYSTEM_INSTRUCTIONS = (
     "You are a railway junction dispatcher controlling a single-track triangle "
@@ -183,22 +184,12 @@ def _message_to_dict(msg: dict[str, Any]) -> dict[str, Any]:
         out["content"] = content
     tool_calls = msg.get("tool_calls")
     if tool_calls:
-        out["tool_calls"] = [
-            {
-                "id": tc.get("id", f"call_{i}"),
-                "type": "function",
-                "function": {
-                    "name": tc["function"]["name"],
-                    "arguments": tc["function"].get("arguments") or "{}",
-                },
-            }
-            for i, tc in enumerate(tool_calls)
-        ]
+        out["tool_calls"] = tool_calls
     return out
 
 
 def _is_valid_tool_call(call: dict[str, Any]) -> bool:
-    function = call.get("function")
+    function = call.get("function") if isinstance(call, dict) else None
     if not isinstance(function, dict):
         return False
     name = function.get("name")
@@ -206,19 +197,19 @@ def _is_valid_tool_call(call: dict[str, Any]) -> bool:
         (tool["function"] for tool in TOOL_DEFINITIONS if tool["function"]["name"] == name),
         None,
     )
-    if definition is None:
+    if definition is None or call.get("type", "function") != "function":
         return False
     try:
-        arguments = json.loads(function.get("arguments") or "{}")
+        arguments = json.loads(function.get("arguments"))
     except (TypeError, json.JSONDecodeError):
         return False
     if not isinstance(arguments, dict):
         return False
     required = definition["parameters"].get("required", [])
-    if any(key not in arguments for key in required):
+    if set(arguments) != set(required):
         return False
     if name in {"retry_request", "yield_tentative"}:
-        return arguments.get("train_id") in {"T1", "T2", "T3"}
+        return arguments.get("train_id") in ("T1", "T2", "T3")
     return True
 
 
@@ -227,6 +218,18 @@ def _request_error_type(exc: Exception) -> str:
     if message.startswith("LLM API HTTP "):
         return message.split(":", 1)[0].replace("LLM API HTTP ", "HTTP ")
     return type(exc).__name__
+
+
+def provider_error_category(status: int, body: str) -> str:
+    if status == 400:
+        try:
+            error = json.loads(body)["error"]
+            malformed = "attempted to call tool 'yield_tentative<|channel|>commentary' which was not in request.tools"
+            if error.get("code") == "tool_use_failed" and malformed in error.get("message", ""):
+                return "malformed_tool"
+        except (AttributeError, KeyError, TypeError, ValueError):
+            pass
+    return "request_rejected"
 
 
 def _call_chat_completions(
@@ -252,7 +255,8 @@ def _call_chat_completions(
     with httpx.Client(timeout=cfg.llm_timeout_s) as http_client:
         r = http_client.post(url, headers=headers, json=body)
         if r.status_code >= 400:
-            raise RuntimeError(f"LLM API HTTP {r.status_code}: {r.text[:400]}")
+            category = provider_error_category(r.status_code, r.text)
+            raise RuntimeError(f"LLM API HTTP {r.status_code}: {category}")
         return r.json()
 
 
@@ -262,6 +266,7 @@ def run_dispatcher_agent(
     priority_train: TrainId = "T2",
     run_index: int = 1,
     settings: Settings | None = None,
+    enable_recovery: bool = False,
 ) -> dict[str, Any]:
     """Run one traced episode of the AI dispatcher agent (max 6 decisions)."""
     cfg = settings or get_settings()
@@ -314,8 +319,8 @@ def run_dispatcher_agent(
 
         try:
             turn = 0
-            max_model_turns = cfg.max_decisions + 2  # allow final summary turn
-            while turn < max_model_turns:
+            max_model_turns = cfg.max_decisions
+            while turn < max_model_turns and decisions_used < cfg.max_decisions:
                 turn += 1
                 # --- MODEL CALL SPAN (gen_ai.chat) ---
                 # Closed BEFORE any tool execution span so they are siblings!
@@ -328,34 +333,36 @@ def run_dispatcher_agent(
                         "gen_ai.provider.name": cfg.llm_provider,
                         "gen_ai.request.model": cfg.llm_model,
                         "gen_ai.request.temperature": cfg.llm_temperature,
-                        "signal_zero.reasoning_effort": cfg.llm_reasoning_effort,
+                        "gen_ai.request.reasoning.level": cfg.llm_reasoning_effort,
+                        "gen_ai.request.max_tokens": cfg.llm_max_output_tokens,
+                        "gen_ai.conversation.id": run_id,
                         "gen_ai.agent.name": "signal_zero_dispatcher",
                         "gen_ai.system_instructions": SYSTEM_INSTRUCTIONS,
                         "gen_ai.tool.definitions": serialize_for_span(TOOL_DEFINITIONS),
                         "gen_ai.input.messages": serialize_for_span(messages),
                         "signal_zero.turn": turn,
+                        "signal_zero.decision_index": turn,
+                        "signal_zero.attempt": 1,
                         "signal_zero.state_version": sim.state_version,
                         "signal_zero.requested_output_cap": cfg.llm_max_output_tokens,
                     },
                 ) as chat_span:
                     request_started = time.perf_counter()
+                    record = {
+                        "decision_index": turn, "attempt": 1, "run_id": run_id, "span_id": chat_span.span_id,
+                        "observation_state_version": sim.state_version, "requested_output_cap": cfg.llm_max_output_tokens,
+                        "finish_reason": None, "input_tokens": None, "output_tokens": None, "reasoning_tokens": None,
+                        "valid_tool_calls": None, "elapsed_ms": None, "error_type": None,
+                    }
+                    requests.append(record)
                     try:
                         resp = _call_chat_completions(cfg, messages)
                     except Exception as exc:
                         error_type = _request_error_type(exc)
                         request_ms = round((time.perf_counter() - request_started) * 1000, 2)
-                        requests.append({
-                            "decision_index": turn,
-                            "observation_state_version": sim.state_version,
-                            "finish_reason": None,
-                            "input_tokens": None,
-                            "output_tokens": None,
-                            "reasoning_tokens": None,
-                            "requested_output_cap": cfg.llm_max_output_tokens,
-                            "valid_tool_calls": None,
-                            "elapsed_ms": request_ms,
-                            "error_type": error_type,
-                        })
+                        record.update(elapsed_ms=request_ms, error_type=error_type,
+                                      rejection="malformed_tool" if str(exc).endswith(": malformed_tool") else None)
+                        chat_span.set_data("signal_zero.unable_to_act", True)
                         chat_span.set_data("signal_zero.request_elapsed_ms", request_ms)
                         chat_span.set_data("error.type", error_type)
                         if error_type.startswith("HTTP "):
@@ -373,7 +380,8 @@ def run_dispatcher_agent(
                     choice = resp["choices"][0]
                     msg = choice["message"]
                     assistant_dict = _message_to_dict(msg)
-                    finish_reason = choice.get("finish_reason") or "stop"
+                    finish_reason = choice.get("finish_reason")
+                    usage = resp.get("usage") or {}
 
                     chat_span.set_data("gen_ai.response.id", str(resp.get("id", "")))
                     chat_span.set_data(
@@ -381,40 +389,36 @@ def run_dispatcher_agent(
                         str(resp.get("model", cfg.llm_model)),
                     )
                     chat_span.set_data(
-                        "gen_ai.response.finish_reasons", json.dumps([finish_reason])
+                        "gen_ai.response.finish_reasons", [finish_reason] if finish_reason else None
                     )
-                    chat_span.set_data(
-                        "gen_ai.output.messages", serialize_for_span([assistant_dict])
-                    )
-                    chat_span.set_data("gen_ai.usage.input_tokens", in_tok)
-                    chat_span.set_data("gen_ai.usage.output_tokens", out_tok)
-                    chat_span.set_data("gen_ai.usage.total_tokens", tot_tok)
+
+                    chat_span.set_data("gen_ai.usage.input_tokens", usage.get("prompt_tokens"))
+                    chat_span.set_data("gen_ai.usage.output_tokens", usage.get("completion_tokens"))
+                    chat_span.set_data("gen_ai.usage.total_tokens", usage.get("total_tokens"))
                     chat_span.set_data("signal_zero.estimated_cost_usd", step_cost)
 
                     if assistant_dict.get("content"):
                         final_assistant_text = str(assistant_dict["content"])
-                    if assistant_dict.get("tool_calls"):
-                        tool_calls_to_run = assistant_dict["tool_calls"]
-                    requests.append({
-                        "decision_index": turn,
-                        "observation_state_version": sim.state_version,
-                        "finish_reason": finish_reason,
-                        "input_tokens": in_tok,
-                        "output_tokens": out_tok,
-                        "reasoning_tokens": (
-                            resp.get("usage", {}).get("completion_tokens_details", {}).get("reasoning_tokens")
-                            if isinstance(resp.get("usage"), dict) else None
-                        ),
-                        "requested_output_cap": cfg.llm_max_output_tokens,
-                        "valid_tool_calls": sum(1 for call in tool_calls_to_run if _is_valid_tool_call(call)),
-                        "elapsed_ms": round((time.perf_counter() - request_started) * 1000, 2),
-                        "error_type": None,
-                    })
-                    chat_span.set_data("signal_zero.request_elapsed_ms", requests[-1]["elapsed_ms"])
-                    chat_span.set_data("signal_zero.valid_tool_call_count", requests[-1]["valid_tool_calls"])
-                    chat_span.set_data("signal_zero.reasoning_tokens", requests[-1]["reasoning_tokens"])
+                    raw_calls = assistant_dict.get("tool_calls", [])
+                    tool_calls_to_run = [call for call in raw_calls if _is_valid_tool_call(call)]
+                    rejected = len(tool_calls_to_run) != len(raw_calls)
+                    if rejected:
+                        tool_calls_to_run = []  # Reject the malformed decision atomically.
+                    record.update(
+                        finish_reason=finish_reason, input_tokens=usage.get("prompt_tokens"),
+                        output_tokens=usage.get("completion_tokens"),
+                        reasoning_tokens=(usage.get("completion_tokens_details") or {}).get("reasoning_tokens"),
+                        valid_tool_calls=len(tool_calls_to_run), error_type="invalid_tool_call" if rejected else None,
+                        elapsed_ms=round((time.perf_counter() - request_started) * 1000, 2),
+                    )
+                    chat_span.set_data("signal_zero.request_elapsed_ms", record["elapsed_ms"])
+                    chat_span.set_data("signal_zero.valid_tool_call_count", record["valid_tool_calls"])
+                    chat_span.set_data("signal_zero.reasoning_tokens", record["reasoning_tokens"])
+                    chat_span.set_data("gen_ai.usage.reasoning.output_tokens", record["reasoning_tokens"])
+                    chat_span.set_data("signal_zero.unable_to_act", not tool_calls_to_run and not sim.get_state()["all_completed"])
 
-                messages.append(assistant_dict)
+                if tool_calls_to_run:
+                    messages.append(assistant_dict)
 
                 if not tool_calls_to_run:
                     break
@@ -427,11 +431,7 @@ def run_dispatcher_agent(
                         break
 
                     fn_name = tc["function"]["name"]
-                    raw_args = tc["function"].get("arguments") or "{}"
-                    try:
-                        parsed_args = json.loads(raw_args) if raw_args else {}
-                    except json.JSONDecodeError:
-                        parsed_args = {}
+                    parsed_args = json.loads(tc["function"]["arguments"])
 
                     decisions_used += 1
                     state_v_before = sim.state_version
@@ -482,6 +482,8 @@ def run_dispatcher_agent(
                         tool_span.set_data(
                             "gen_ai.tool.call.result", serialize_for_span(tool_result)
                         )
+                        tool_span.set_data("signal_zero.requested_action", fn_name)
+                        tool_span.set_data("signal_zero.crossing_order", list(sim.crossing_sequence))
                         tool_span.set_data("signal_zero.applied_action", tool_result.get("action", fn_name))
                         tool_span.set_data("signal_zero.result", res_str)
                         tool_span.set_data("signal_zero.state_changed", state_changed)
@@ -524,7 +526,7 @@ def run_dispatcher_agent(
                     messages.append(
                         {
                             "role": "tool",
-                            "tool_call_id": tc["id"],
+                            "tool_call_id": tc.get("id", f"call_{decisions_used}"),
                             "content": json.dumps(tool_result, ensure_ascii=False),
                         }
                     )
@@ -532,7 +534,7 @@ def run_dispatcher_agent(
                 if sim.get_state()["all_completed"] or stop_for_budget:
                     break
         except Exception as exc:
-            error_message = f"{type(exc).__name__}: {exc}"
+            error_message = str(exc) if str(exc).startswith("LLM API HTTP ") else f"{type(exc).__name__}: request failed"
             agent_span.set_status("internal_error")
 
         wall_time_ms = round((time.perf_counter() - t_start) * 1000.0, 2)
@@ -566,8 +568,30 @@ def run_dispatcher_agent(
         agent_span.set_data("signal_zero.estimated_cost_usd", est_cost)
         agent_span.set_data("signal_zero.wall_time_ms", wall_time_ms)
 
+        recovery = None
+        terminal = requests[-1] if requests else {}
+        trigger = None
+        if terminal.get("finish_reason") == "length" and terminal.get("valid_tool_calls") == 0:
+            trigger = "length_without_action"
+        elif error_message == "LLM API HTTP 400: malformed_tool":
+            trigger = "malformed_tool"
+        if enable_recovery and trigger and not final_state["all_completed"]:
+            with recorder.start_child_span("simulation.recovery", "Rule recovery") as span:
+                started = time.perf_counter()
+                recovery = recover_triangle(sim, terminal["observation_state_version"], trigger)
+                recovery["duration_ms"] = (time.perf_counter() - started) * 1000
+                span.set_data("signal_zero.recovery_trigger", trigger)
+                span.set_data("signal_zero.recovery_applied", recovery["applied"])
+                span.set_data("signal_zero.recovery_train", recovery.get("target"))
+
     return {
         "run_id": run_id,
+        "recovery": recovery,
+        "termination": ("cleared" if final_state["all_completed"] else
+                        terminal.get("error_type") or ("decision_limit" if decisions_used >= cfg.max_decisions else
+                        terminal.get("finish_reason") or "no_action")),
+        "usage_coverage": {"known": sum(r["input_tokens"] is not None and r["output_tokens"] is not None for r in requests),
+                           "requests": len(requests)},
         "variant": variant,
         "scenario": scenario,
         "priority_train": priority_train,
@@ -762,4 +786,5 @@ def run_full_experiment(
     cfg.results_dir.mkdir(parents=True, exist_ok=True)
     out_file = cfg.results_dir / "latest_experiment.json"
     out_file.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
+    flush_batch()
     return payload

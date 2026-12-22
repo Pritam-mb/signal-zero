@@ -348,13 +348,13 @@ export const ComparisonPanel: React.FC<Props> = ({
           </button>
         </div>
         <div className="panel-body">
-          <section className="reported-aggregate">
+          <details><summary>Historical aggregate (Batch 1 raw records unavailable)</summary><section className="reported-aggregate">
             <div><span className="control-label">Reported combined batches</span><small>Batch 1 raw records were unavailable. Aggregate figures below are taken from the supplied brief.</small></div>
             <div><span>Baseline</span><strong>3/10</strong><small>30%</small></div>
             <div><span>Cycle-aware</span><strong>8/10</strong><small>80%</small></div>
             <div><span>Observed difference</span><strong>+50 pp</strong><small>10 starts per mode</small></div>
             <div><span>Failures retained</span><strong>6 length · 1 HTTP 400</strong><small>2 cycle-aware transport faults</small></div>
-          </section>
+          </section></details>
           {!experiment || !insights ? (
             <div className="empty-state">
               No saved experiment results yet. Click <strong>Run 5× Experiment</strong> above (or
@@ -554,3 +554,17 @@ export const ComparisonPanel: React.FC<Props> = ({
     </div>
   );
 };
+
+export function ArchiveComparison({runs,inspect}:{runs:AgentRunResult[];inspect:(run:AgentRunResult,span?:string)=>void}) {
+  const clears=runs.filter(r=>r.all_completed).length;
+  const priorityFirst=runs.filter(r=>r.all_completed && r.priority_crossing_position===1).length;
+  return <section className="panel panel-body"><h3>Recorded dispatcher trials</h3>
+    <p>{clears}/{runs.length} cleared / {priorityFirst}/{runs.length} express first / {priorityFirst}/{clears || "unknown"} express first among clearances</p>
+    <div className="timetable-scroll"><table className="archive-table"><thead><tr>{["Observation","Express","Output cap","Effort","Outcome","Express rank","Peak output / request","Action source"].map(h=><th key={h}>{h}</th>)}</tr></thead>
+    <tbody>{runs.map(run=>{
+      const peak=run.model_requests?.filter(r=>r.output_tokens!=null).sort((a,b)=>b.output_tokens!-a.output_tokens!)[0];
+      const span=run.trace.spans.find(s=>s.op==="gen_ai.chat" && s.attributes["signal_zero.turn"]===peak?.decision_index);
+      return <tr key={run.run_id}><td>{run.variant}</td><td>{run.priority_train}</td><td>{run.requested_output_cap?.toLocaleString()??"Unspecified"}</td><td>{run.reasoning_effort??"Unspecified"}</td><td>{run.all_completed?"Cleared":run.error??run.model_requests?.[run.model_requests.length-1]?.finish_reason??"Unresolved"}</td>
+        <td>{run.priority_crossing_position??"Unknown"}</td><td><button onClick={()=>inspect(run,span?.span_id)}><svg width="58" height="8" aria-hidden="true"><rect width={58*Math.min(1,(peak?.output_tokens??0)/4096)} height="5" fill="currentColor"/><line x1="29" x2="29" y1="0" y2="8" stroke="var(--muted)" strokeDasharray="2 1"/></svg> {peak?.output_tokens??"Unknown"} tok</button></td><td>{run.tool_history.length?"Model":"No executed tool"}</td></tr>;
+    })}</tbody></table></div><p>Dashed reference: observed output of 2,048 tokens in the pilot.</p><details><summary>Historical note</summary>Earlier reports combined Batch 1 and Batch 2 (3/10 versus 8/10). Batch 1 raw records are unavailable.</details></section>;
+}

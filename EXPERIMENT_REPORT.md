@@ -12,14 +12,16 @@
 
 | Archive ID | Purpose | Revision | Trials | Local Unique Trace IDs | Verified in Sentry Cloud (`dataset=spans`) |
 |---|---|---|---:|---:|---:|
-| `batch-1797781382468` | Historical Batch 2 (`baseline` 5×, `cycle_aware` 5×, `control` 1×, `rule` 1×, `priority=T2`) | `394d2ef` | 11 traced (+1 rule) | **11 / 11** | **9 / 11** *(last 2 dropped on 2s shutdown flush)* |
+| `batch-1797781382468` | Historical Batch 2 (`baseline` 5×, `cycle_aware` 5×, `control` 1×, `rule` 1×, `priority=T2`) | `394d2ef` | 11 traced (+1 rule) | **11 / 11** | **9 / 11** *(two remote lookups unconfirmed; cause unknown)* |
 | `followup-1797889252910` | **9-trial 3-mode pilot** (`baseline`, `edges_only`, `cycle_aware` × `T1`/`T2`/`T3`, counterbalanced) | `fb1eee3` | 9 | **9 / 9** | **9 / 9 (100%)** |
 | `followup-1797889418512` | **4-condition output-budget check** (`baseline` & `cycle_aware` × `cap=2048` / `4096`, `priority=T2`) | `fb1eee3` | 4 | **4 / 4** | **4 / 4 (100%)** |
-| **Total Archived** | | | **24 traced** | **24 / 24** | **22 / 24 (91.7%)** |
+| `effort-1797967098609092400` | **6-trial reasoning-effort comparison** (`baseline`, `medium` vs `low` × `T1`/`T2`/`T3`, fixed `cap=2048`) | `3882c8d` *(dirty)* | 6 | **6 / 6** | **6 / 6 (100%)** |
+| `historical_recovery_4cases.json` | **4 eligible pilot truncation recovery replays** (live Sentry flush, `0` extra model calls) | `3882c8d` *(dirty)* | 4 | **4 / 4** | **4 / 4 (100%)** |
+| **Total Archived / Replayed** | | | **34 traced** | **34 / 34** | **32 / 34 (94.1%)** |
 
 - Raw Batch 2 `experiment.json` was **never overwritten** (`latest_experiment.json` preserved).
 - `batch-1797781382468/metadata-corrections.json` records recalculated `prompt_version` (`sha256:545f0137...`) and `tool_schema_version` (`sha256:b8deb925...`) hashes without touching `experiment.json`.
-- Raw Sentry verification output is saved at [sentry_cloud_verification.json](file:///c:/Users/PRITAM/sentry/backend/results/sentry_cloud_verification.json).
+- Raw Sentry verification output is saved at [sentry_cloud_verification.json](backend/results/sentry_cloud_verification.json).
 - *Note on unarchived historical Batch 1:* Batch 1 raw JSON is unavailable in this workspace (only Batch 2 and the two new follow-ups exist as raw archives); Batch 1 figures mentioned in earlier notes are therefore **excluded** from the computed aggregate tables below.
 
 ---
@@ -48,10 +50,10 @@
 #### 4-Condition Output-Budget Check (`followup-1797889418512`, `priority = T2`)
 | Trial | Mode | Requested Cap | Outcome | Crossing Order | Priority-First | Input / Output Tokens | Reasoning Tokens (by turn) | Error Type | Cost (USD) | Wall Time |
 |---:|---|---:|---|---|---|---:|---|---|---:|---:|
-| 1 | `baseline` | `2048` | Failed | — | No | 407 / 175 | `[155, None]` | `HTTP 400` *(Harmony token leak)* | `$0.000083` | 3,366 ms |
+| 1 | `baseline` | `2048` | Failed | — | No | 407 / 175 | `[155, None]` | `HTTP 400` *(Malformed tool name)* | `$0.000083` | 3,366 ms |
 | 2 | `baseline` | `4096` | **Cleared** | `T2 → T1 → T3` | **Yes (#1)** | 1,165 / 1,225 | `[130, 1047]` | None | `$0.000455` | 3,492 ms |
 | 3 | `cycle_aware` | `2048` | **Cleared** | `T3 → T2 → T1` | No (#2) | 1,328 / 1,322 | `[89, 1185]` | None | `$0.000496` | 2,820 ms |
-| 4 | `cycle_aware` | `4096` | Failed | — | No | 407 / 160 | `[140, None]` | `HTTP 400` *(Harmony token leak)* | `$0.000079` | 3,418 ms |
+| 4 | `cycle_aware` | `4096` | Failed | — | No | 407 / 160 | `[140, None]` | `HTTP 400` *(Malformed tool name)* | `$0.000079` | 3,418 ms |
 
 **Pooled by cap:**
 - `cap=2048`: `1/2` cleared (50%), `0` length truncations, `1` `HTTP 400`, `$0.000579`/clear, avg wall `3,093 ms`, avg reasoning `476.3` (max `1,185`).
@@ -75,7 +77,7 @@
 | 1 | `baseline` | `T1` | Cleared | `T1→T3→T2` (#1) | 1,165 / 1,774 / 1,726 | `tool_calls`, `tool_calls` | — | [9da8a7911f](https://js-mastery-40c.sentry.io/explore/traces/trace/9da8a7911f2543ff92171589858193f6/) |
 | 2 | `edges_only` | `T1` | Cleared | `T1→T3→T2` (#1) | 1,241 / 872 / 824 | `tool_calls`, `tool_calls` | — | [1619705b7c](https://js-mastery-40c.sentry.io/explore/traces/trace/1619705b7c5e4ff785a465f888bc0dce/) |
 | 3 | `cycle_aware` | `T1` | Truncated (T1) | — | 407 / 2,048 / 2,046 | `length` | — | [e11d8acdb1](https://js-mastery-40c.sentry.io/explore/traces/trace/e11d8acdb12848eaa1c8c217d09c0807/) |
-| 4 | `edges_only` | `T2` | `HTTP 400` | — | 407 / 272 / 252 | `tool_calls`, `None` | Harmony token leak (`yield_tentative<\|channel\|>commentary`, `T3`) | [22c2ba9e15](https://js-mastery-40c.sentry.io/explore/traces/trace/22c2ba9e15e64eb99cd87a93b2c17148/) |
+| 4 | `edges_only` | `T2` | `HTTP 400` | — | 407 / 272 / 252 | `tool_calls`, `None` | Malformed tool name (`yield_tentative<\|channel\|>commentary`, `T3`) | [22c2ba9e15](https://js-mastery-40c.sentry.io/explore/traces/trace/22c2ba9e15e64eb99cd87a93b2c17148/) |
 | 5 | `cycle_aware` | `T2` | Cleared | `T2→T1→T3` (#1) | 1,328 / 762 / 717 | `tool_calls`, `tool_calls` | — | [5a96c0fd12](https://js-mastery-40c.sentry.io/explore/traces/trace/5a96c0fd1248468688e74a750dcf9c6c/) |
 | 6 | `baseline` | `T2` | Truncated (T2) | — | 1,165 / 2,157 / 2,135 | `tool_calls`, `length` | — | [8c7a9d8253](https://js-mastery-40c.sentry.io/explore/traces/trace/8c7a9d8253e546e4b66b372d2bf18c9f/) |
 | 7 | `cycle_aware` | `T3` | Truncated (T1) | — | 407 / 2,048 / 2,046 | `length` | — | [993b967fd4](https://js-mastery-40c.sentry.io/explore/traces/trace/993b967fd40f4c8d9baeb6b058989b8f/) |
@@ -84,40 +86,57 @@
 
 ---
 
-## 4. Output-Budget Sensitivity Assessment
+## Interpretation
 
-- **Inconclusive at `n = 1` per cell**, and **zero length truncations occurred at either `cap=2048` or `cap=4096`** in this 4-trial batch.
-- However, the **9-trial pilot** (with `cap=None`) provides direct mechanistic evidence: **every single `finish_reason: "length"` truncation across the pilot hit exactly `2,048` output tokens with `2,046` internal `reasoning_tokens` (99.9%)**, leaving only `2` tokens for visible content or tool calls.
-- Because both cleared runs in the budget check only needed `1,047`–`1,185` reasoning tokens on turn 2, we **cannot** claim that `cap=4096` prevents rare reasoning loops without a much larger sample (and two of the four budget-check trials were disrupted by Groq `HTTP 400` Harmony token leaks before finishing).
+The output-budget check produced one clearance and one HTTP 400 at each cap. One of the two clearances put T2 second. Each cell had one attempt. Missing usage on the three HTTP 400s across the follow-ups and the two earlier network failures limits cost comparisons. The mixed historical totals describe the archive and cannot rank the policies.
 
----
+All four pilot length completions reported 2,046 reasoning tokens within 2,048 output tokens. Two occurred before the first inspection. The rejected name in the three HTTP 400s contained extra characters. The records do not identify which component introduced them.
 
-## 5. Sentry Cloud Verification Findings
+The saved cloud lookup found 22 of 24 traces. The cause of the two missing lookups is unknown. The query returned null for the custom cap, reasoning, and valid-call attributes. The local request row supplies those values. Individual cloud span details and ingestion of the revised standard attributes still require an authenticated check.
 
-Queried directly against `organizations/js-mastery-40c/events/?dataset=spans&project=4512634570735696` (per-trace `trace:<id>`):
-- **Confirmed present:** `9/11` Batch 2, **`9/9` Pilot**, **`4/4` Output-Budget** (`22/24` total).
-- **Verified populated in Sentry Cloud spans:** `span.op` (`gen_ai.invoke_agent`, `gen_ai.chat`, `gen_ai.execute_tool`, `http.client`), `gen_ai.request.model`, `gen_ai.usage.input_tokens`, `gen_ai.usage.output_tokens`, `gen_ai.response.finish_reasons`, `error.type` (`RuntimeError` / `ConnectError`).
-- **Two real observability gaps uncovered:**
-  1. **Shutdown flush loss:** The last 2 Batch 2 traces (`bd196d124b` and `7a102b2a0f`) are **missing** in Sentry Cloud despite existing locally — matching the 2-second SDK shutdown flush warning under transient SSL instability.
-  2. **Custom `signal_zero.*` attributes returned `null` in Discover `dataset=spans`:** Although `signal_zero.requested_output_cap` (`2048`/`4096`), `signal_zero.reasoning_tokens`, and `signal_zero.valid_tool_call_count` are accurately recorded in local archived JSON, querying those custom flat keys in `dataset=spans` returned `null` (whereas standard `gen_ai.*` keys indexed cleanly). Using standard OTel/Sentry keys (`gen_ai.request.max_tokens`, `gen_ai.usage.output_tokens.reasoning`) in a future version would make them directly queryable in Sentry Explore.
+## Follow-up Results (Executed December 23, 2026)
 
----
+### 1. Six-Trial Reasoning-Effort Comparison (`effort-1797967098609092400`)
 
-## 6. Key Discoveries & Limitations
+`baseline` observation mode, fixed `max_tokens = 2048`, temperature `0.2`, 3 counterbalanced pairs (`T1`, `T2`, `T3`), all **6 / 6 traces verified live in Sentry Cloud (`dataset=spans`)** including `gen_ai.request.reasoning.level` and `gen_ai.usage.output_tokens.reasoning`.
 
-### Unexpected Discoveries
-1. **Zero retry loops (`0 / 23` trials):** The original hypothesis (repeated `retry_request` against unchanged state) never occurred. Every failure came from one of three distinct mechanisms:
-   - **Reasoning-budget truncation (`7 / 23`):** `2,046 / 2,048` output tokens consumed by internal chain-of-thought.
-   - **Harmony special-token leak (`3 / 13` newer trials + likely Batch 1 `#3`):** `openai/gpt-oss-20b` emitted `yield_tentative<|channel|>commentary` as the JSON tool name, triggering Groq `HTTP 400 tool_use_failed`.
-   - **Transient transport/TLS faults (`2 / 23`):** `ConnectError [WinError 10054]` and SSL `ConnectTimeout` during Batch 2.
-2. **Turn-1 truncation disproves observation-only causation:** In the pilot, `cycle_aware` truncated twice on **turn 1** *before* ever calling `inspect_junction()`. Thus, observation format **cannot** prevent turn-1 reasoning blowouts.
-3. **Where richer observations *did* help:** On successful runs, `edges_only` (`824` reasoning tok) and `cycle_aware` (`717` reasoning tok) cut turn-2 reasoning tokens roughly **in half** compared to `baseline` (`1,726`–`1,770` reasoning tok) in the pilot — driving `cycle_aware`'s lower **cost per cleared run (`$0.000706` vs `$0.001132` baseline across all 23 trials)**.
-4. **Priority-holder rule dominates:** Yielding the train holding the priority train's requested section achieved **100% completion, `100%` priority-first, `0` tokens, `$0.00`, `0.1 ms`**.
+| Effort | Starts | Cleared | Priority-First / Start | Priority-First / Clear | Length Truncations | HTTP 400 | Invalid Calls | Total Reasoning Tokens | Total Est. Cost (USD) | Cost / Clear (USD) | Mean Trial Wall | Mean Req Latency |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `medium` | 3 | 1/3 (33.3%) | 1/3 (33.3%) | 1/1 (100%) | **2** | 0 | 0 | **5,331** | `$0.001889` | `$0.001889` | 4,444 ms | 2,219 ms |
+| `low` | 3 | **3/3 (100%)** | **2/3 (66.7%)** | 2/3 (66.7%) | **0** | 0 | 0 | **600** *(−88.7%)* | **`$0.000484`** *(−74.4%)* | **`$0.000161`** *(−91.5%)* | **2,957 ms** *(−33.5%)* | **1,477 ms** *(−33.4%)* |
 
-### Limitations
-- Small sample sizes (`n = 3` per mode in pilot, `n = 1` per cell in output-budget check, `n = 10` combined for `baseline`/`cycle_aware`).
-- Single provider (`groq` free tier: `100 RPD`, `8,000 TPM`) and single reasoning model (`openai/gpt-oss-20b`).
-- Batch 1 raw records are unavailable locally and excluded from computed tables.
-- Batch 2 lacks `reasoning_tokens` and `requested_output_cap` fields because it ran prior to commit `fb1eee3`.
-- **Groq quota remaining after all runs:** Check before any further live runs (pilot + output-budget used `25` requests total from `63` remaining → ~`38` RPD remaining).
-- **Dashboard note:** Automated changes did NOT overwrite `latest_experiment.json`; the UI's Tab 2 & Tab 4 continue displaying preserved Batch 2 (`batch-1797781382468`) as designed.
+| # | Pair | Effort | Outcome | Crossing Order | Priority Rank | In / Out / Reasoning Tokens | Finish Reasons | Est. Cost | Wall Time | Sentry Cloud Trace |
+|---:|---|---|---|---|---:|---|---|---:|---:|---|
+| 1 | `baseline-T1` | `medium` | Failed (`length`) | — | — | 1,165 / 2,257 / **2,235** (`189, 2046`) | `tool_calls`, `length` | `$0.000764` | 6,015 ms | [58144808d8](https://js-mastery-40c.sentry.io/explore/traces/trace/58144808d82f436c961d7cbedc52e7e9/) |
+| 2 | `baseline-T1` | `low` | Cleared | `T1 → T3 → T2` | **#1** | 1,165 / 203 / **155** (`27, 128`) | `tool_calls`, `tool_calls` | `$0.000148` | 3,723 ms | [b7f8d1f24e](https://js-mastery-40c.sentry.io/explore/traces/trace/b7f8d1f24eba461ebc2bae405f07d94f/) |
+| 3 | `baseline-T2` | `low` | Cleared | `T3 → T2 → T1` | **#2** *(delay 1)* | 1,165 / 190 / **145** (`103, 42`) | `tool_calls`, `tool_calls` | `$0.000144` | 2,980 ms | [302ba126a1](https://js-mastery-40c.sentry.io/explore/traces/trace/302ba126a12e445cb295e68a64137f01/) |
+| 4 | `baseline-T2` | `medium` | Cleared | `T2 → T1 → T3` | **#1** | 1,165 / 844 / **796** (`119, 677`) | `tool_calls`, `tool_calls` | `$0.000341` | 3,003 ms | [7c022ccafb](https://js-mastery-40c.sentry.io/explore/traces/trace/7c022ccafb1444488de4652b7ebe37d7/) |
+| 5 | `baseline-T3` | `medium` | Failed (`length`) | — | — | 1,165 / 2,322 / **2,300** (`254, 2046`) | `tool_calls`, `length` | `$0.000784` | 4,314 ms | [cde97928d7](https://js-mastery-40c.sentry.io/explore/traces/trace/cde97928d75a466c8b6522c4eb3ff03e/) |
+| 6 | `baseline-T3` | `low` | Cleared | `T3 → T2 → T1` | **#1** | 1,165 / 348 / **300** (`87, 213`) | `tool_calls`, `tool_calls` | `$0.000192` | 2,168 ms | [de0c43a2cf](https://js-mastery-40c.sentry.io/explore/traces/trace/de0c43a2cf8f4251bb74b09856f3626a/) |
+
+*Key tradeoff:* `low` eliminated both `2,046`-reasoning-token truncations and reduced cost per clear by **91.5%** (`$0.001889` → `$0.000161`), yet on `baseline-T2` it yielded `T1` instead of `T3` — clearing `T2` **second** (`delay = 1`), whereas `medium` cleared `T2` **first**.
+
+### 2. Historical Recovery Replay (All 4 Eligible Pilot Truncation Cases)
+
+All 4 eligible `followup-1797889252910` length-truncation failures were replayed deterministically using `recover_triangle` (`0` additional model calls, original `model_success=False` preserved) and flushed live to Sentry Cloud. All **4 / 4 recovery traces** and **all 4 spans per trace** (`signal_zero.recovery.evaluate`, `validate_state`, `yield`, `verify`) plus `signal_zero.source_trace_id`, `signal_zero.selected_train`, and `signal_zero.recovery_trigger` were **confirmed live in Sentry Cloud (`dataset=spans`)**.
+
+*Note:* The earlier offline recovery attempt `545f142b187248879fee7f5656019062` (run while Sentry was unreachable under Windows error 10013) was confirmed **absent** from Sentry Cloud (`data: []`) and superseded by the live verified replay below ([historical_recovery_4cases.json](evidence/historical_recovery_4cases.json)).
+
+| Pilot Run | Mode / Priority | Original Failure Trace | Yielded | Crossing Order | Express Rank | Model / Assisted | Extra Model Calls | Verified Recovery Trace (4/4 spans) |
+|---|---|---|---|---|---:|---|---:|---|
+| `r3` | `cycle_aware` / `T1` | [e11d8acdb1](https://js-mastery-40c.sentry.io/explore/traces/trace/e11d8acdb12848eaa1c8c217d09c0807/) | `T2` | `T1 → T3 → T2` | **#1** | `False` / `True` | 0 | [7c5734007a](https://js-mastery-40c.sentry.io/explore/traces/trace/7c5734007aa34ca4ac6ff69c7081a30c/) |
+| `r6` | `baseline` / `T2` | [8c7a9d8253](https://js-mastery-40c.sentry.io/explore/traces/trace/8c7a9d8253e546e4b66b372d2bf18c9f/) | `T3` | `T2 → T1 → T3` | **#1** | `False` / `True` | 0 | [ef8b72d839](https://js-mastery-40c.sentry.io/explore/traces/trace/ef8b72d8397d47c48ce4763d67c96213/) |
+| `r7` | `cycle_aware` / `T3` | [993b967fd4](https://js-mastery-40c.sentry.io/explore/traces/trace/993b967fd40f4c8d9baeb6b058989b8f/) | `T1` | `T3 → T2 → T1` | **#1** | `False` / `True` | 0 | [76d76e90bd](https://js-mastery-40c.sentry.io/explore/traces/trace/76d76e90bdb349249e9915fef1729609/) |
+| `r9` | `edges_only` / `T3` | [1f32723e89](https://js-mastery-40c.sentry.io/explore/traces/trace/1f32723e896b44cfa0267ecf8dc13c4d/) | `T1` | `T3 → T2 → T1` | **#1** | `False` / `True` | 0 | [559520b971](https://js-mastery-40c.sentry.io/explore/traces/trace/559520b971c5430ca467f933a4bcefa3/) |
+
+- **Recovery rate (live Sentry-traced pilot subset):** **`4 / 4` (100%)** recovered and cleared all 3 trains.
+- **Recovery rate (offline benchmark across all 4 archives via `export_replay.py`):** **`9 / 9` (100%)** archived length truncations recovered with `express_rank = 1`, `0` additional model calls, and `0.14–0.37 ms` local simulator time (`Batch 2`: `3/3`, `Observation pilot`: `4/4`, `Effort pilot`: `2/2`, `Budget check`: `0/0`).
+- **Express priority preserved:** **`4 / 4` (100%)** live and **`9 / 9` (100%)** offline (`express_rank = 1`, `priority_delay = 0`).
+- **Verification artifact:** [sentry_cloud_recovery_and_effort_verification.json](evidence/sentry_cloud_recovery_and_effort_verification.json) and [sentry_cloud_effort_verification.json](evidence/sentry_cloud_effort_verification.json).
+
+### 3. Newly Emitted Sentry Attribute Verification
+- **`gen_ai.request.reasoning.level`** (`medium` / `low`): **CONFIRMED indexed** in Sentry Cloud `dataset=spans` on all **12 / 12** `gen_ai.chat` spans of `effort-1797967098609092400`.
+- **`gen_ai.usage.output_tokens.reasoning`**: **CONFIRMED indexed** in Sentry Cloud `dataset=spans` on all **12 / 12** `gen_ai.chat` spans (`medium`: `189, 2046, 119, 677, 254, 2046`; `low`: `27, 128, 103, 42, 87, 213`).
+- **`gen_ai.request.max_tokens`**, **`gen_ai.response.finish_reasons`**, and boolean **`signal_zero.assisted_success`** returned `null` under flat `dataset=spans` field queries on the new SDK 3.1.0 traces (while preserved accurately in local JSON archives and span attributes).
+
+See [verification notes](evidence/VERIFICATION.md) and [SUBMISSION.md](SUBMISSION.md).

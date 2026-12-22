@@ -1,0 +1,74 @@
+{
+  "series": "reasoning_effort",
+  "git_revision": "3882c8de037fd1925b5446e2b47f09ed958368e5",
+  "scenario": "deadlock_triangle",
+  "source_dirty": true,
+  "model": "openai/gpt-oss-20b",
+  "provider": "groq",
+  "temperature": 0.2,
+  "requested_output_cap": 2048,
+  "decision_limit": 6,
+  "maximum_requests": 36,
+  "prompt_version": "545f0137b2f371dfe6e25056b321bd74db9c75f3981fe6145733138ecc05576d",
+  "tool_schema_version": "b8deb9254e4c418b7291d60a31d83a9077926e90632fb5ada27d8d3386a3a8e8",
+  "trial_order": [
+    {
+      "pair_id": "baseline-T1",
+      "priority": "T1",
+      "mode": "baseline",
+      "effort": "medium",
+      "order": 1
+    },
+    {
+      "pair_id": "baseline-T1",
+      "priority": "T1",
+      "mode": "baseline",
+      "effort": "low",
+      "order": 2
+    },
+    {
+      "pair_id": "baseline-T2",
+      "priority": "T2",
+      "mode": "baseline",
+      "effort": "low",
+      "order": 1
+    },
+    {
+      "pair_id": "baseline-T2",
+      "priority": "T2",
+      "mode": "baseline",
+      "effort": "medium",
+      "order": 2
+    },
+    {
+      "pair_id": "baseline-T3",
+      "priority": "T3",
+      "mode": "baseline",
+      "effort": "medium",
+      "order": 1
+    },
+    {
+      "pair_id": "baseline-T3",
+      "priority": "T3",
+      "mode": "baseline",
+      "effort": "low",
+      "order": 2
+    }
+  ],
+  "implementation_sha256": {
+    "plan_experiment.py": "da85d1b4dff2152fbdb300605ee75c8083b8c98a1e387f9be862f870a831683a",
+    "__init__.py": "0dc132549512716b9d94f54c689e20113df3a55ca338917091f1db52ee1c89be",
+    "agent.py": "fd9c311fc5feb650633d0b7f7f8a47a040ede6ace3144386f96dfbdb580d8b17",
+    "config.py": "4f99768413ecc2c61d2b5d586ade8b7c2b8e6ac92ec55afa3ced876e0b9be600",
+    "main.py": "c7dfd10855d2d48c191c27b4a6b7f4f80582d533cef2c9aa4ae14cd08f9b6e4e",
+    "simulator.py": "fc5139593322722f4778fdc13fd74c2d7651333858f8b23641e9a1fd7b1ca31d",
+    "tracing.py": "4c977d49f88f2094802b8d278a9aa523f73e935e030baa111fbcb76071ea37ef"
+  },
+  "estimated_pricing": {
+    "source": "configured LLM_PRICE_INPUT_PER_1M and LLM_PRICE_OUTPUT_PER_1M or provider defaults in app/config.py",
+    "recorded_date": "2026-12-22",
+    "input_usd_per_million": 0.075,
+    "output_usd_per_million": 0.3
+  },
+  "batch_id": "effort-1797967098609092400"
+}

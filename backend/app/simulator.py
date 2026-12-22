@@ -12,6 +12,7 @@ change the outcome.
 
 from __future__ import annotations
 
+from contextlib import nullcontext
 from copy import deepcopy
 from dataclasses import dataclass, field
 from itertools import permutations
@@ -777,7 +778,10 @@ class JunctionSimulator:
     def _run_fixed_scans(self, actor: str = "simulator") -> bool:
         """Repeatedly scan T1, T2, T3 in fixed order until all finish or nothing changes."""
         any_progress = False
-        while self._trains_completed_count() < len(SCAN_ORDER):
+        # Each progressing pass acquires at least one of six route bookings.
+        for _ in range(2 * len(SCAN_ORDER)):
+            if self._trains_completed_count() == len(SCAN_ORDER):
+                break
             pass_progress = False
             for tid in SCAN_ORDER:
                 tr = self.trains[tid]
@@ -801,6 +805,46 @@ class JunctionSimulator:
             if not pass_progress:
                 break
         return any_progress
+
+
+def recover_triangle(sim: JunctionSimulator, version: int, trigger: str, *,
+                     stage=None, recorded_state=None) -> dict[str, Any]:
+    def measure(name):
+        return stage(name) if stage else nullcontext()
+
+    with measure("validate_state"):
+        if sim.priority_train not in SCAN_ORDER:
+            return {"applied": False, "reason": "unknown priority"}
+        before = sim.get_state()
+        if recorded_state is not None and any(
+            value != recorded_state.get(key) for key, value in before.items() if key != "events"
+        ):
+            return {"applied": False, "reason": "recorded state differs from starting fixture"}
+        if trigger not in ("length_without_action", "malformed_tool"):
+            return {"applied": False, "reason": "ineligible trigger"}
+        if sim.state_version != version:
+            return {"applied": False, "reason": "stale state"}
+        if (sim.scenario != "deadlock_triangle" or not before["deadlocked"]
+                or set(before["cycle_info"]["cycle_trains"]) != set(SCAN_ORDER)
+                or any(section.state != "tentative" for section in sim.sections.values())):
+            return {"applied": False, "reason": "requires three tentative cyclic bookings"}
+        requested = sim.trains[sim.priority_train].next_needed_section()
+        target = sim.sections[requested].holder
+    with measure("yield") as span:
+        action = sim.yield_tentative(target, actor="recovery_rule")
+        if span:
+            span.set_data("signal_zero.selected_train", target)
+            span.set_data("signal_zero.state_version_before", version)
+            span.set_data("signal_zero.state_version_after", sim.state_version)
+    with measure("verify") as span:
+        after = sim.get_state()
+        success = after["all_completed"] and after["priority_crossing_position"] == 1
+        if span:
+            span.set_data("signal_zero.express_rank", after["priority_crossing_position"])
+            span.set_data("signal_zero.crossing_order", after["crossing_sequence"])
+            span.set_data("signal_zero.assisted_success", success)
+        return {"applied": action["state_changed"], "trigger": trigger, "target": target,
+                "before": before, "after": after, "model_success": False, "assisted_success": success}
 
 
 def run_priority_holder_rule(

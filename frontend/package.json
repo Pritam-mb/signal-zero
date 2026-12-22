@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite --configLoader runner",
-    "build": "tsc -b && vite build --configLoader runner",
+    "build": "tsc -b && node replay/build.mjs && vite build --configLoader runner",
     "preview": "vite preview"
   },
   "dependencies": {

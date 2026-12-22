@@ -1,5 +1,6 @@
 import type {
   AgentRunResult,
+  TraceBundle,
   EnumCheckResult,
   ExperimentResult,
   HealthInfo,
@@ -10,6 +11,16 @@ import type {
   SimulatorState,
   TrainId,
 } from './types';
+
+interface RuleReplay {
+  target: TrainId;
+  after: SimulatorState;
+  assisted_success: boolean;
+  replay_id: string;
+  additional_model_calls: number;
+  trace: TraceBundle | null;
+  span: {duration_ms: number};
+}
 
 async function request<T>(url: string, init?: RequestInit): Promise<T> {
   const res = await fetch(url, {
@@ -30,6 +41,11 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
 }
 
 export const api = {
+  rulePreview: (archive:string,run:string) => request<RuleReplay>('/api/archives/'+encodeURIComponent(archive)+'/runs/'+encodeURIComponent(run)+'/rule-preview'),
+  traceRecovery: (archive:string,run:string) =>
+    request<RuleReplay>('/api/archives/'+encodeURIComponent(archive)+'/runs/'+encodeURIComponent(run)+'/recovery-trace',{method:'POST'}),
+  archives: () => request<Record<string,string>>('/api/archives'),
+  archive: (id:string) => request<{id:string; runs:AgentRunResult[]; legacy:ExperimentResult|null}>('/api/archives/'+encodeURIComponent(id)),
   health: () => request<HealthInfo>('/api/health'),
   getState: () => request<SimulatorState>('/api/simulator/state'),
   reset: (scenario: ScenarioId, priority_train: TrainId) =>
