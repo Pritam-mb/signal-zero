@@ -2,7 +2,7 @@
 title: "My AI Railway Dispatcher Burned 2,048 Output Tokens and Never Inspected the Tracks"
 published: false
 tags: sentrychallenge, devchallenge, ai, python
-cover_image: evidence/cover-signal-zero.png
+cover_image: https://raw.githubusercontent.com/Pritam-mb/signal-zero/main/evidence/cover-signal-zero.png
 ---
 
 *This is a submission for the [Sentry Agent Tracing Challenge](https://dev.to/challenges/sentry-2026-12-02)*
@@ -25,13 +25,15 @@ I built **SIGNAL ZERO** — a deterministic single-track triangle railway simula
 
 If **T2** is the express, pressing **Yield T3** releases **C**, pauses **T3** until another train crosses, and with a fixed `T1 → T2 → T3` scan order, all three clear **`T2 → T1 → T3`** (`delay = 0`). Yielding any *other* train also clears the junction — **but costs the express its #1 spot**.
 
-![SIGNAL ZERO Junction tab showing the deadlocked red triangle](evidence/site-tabs/01-junction-deadlock.png)
+![SIGNAL ZERO Junction tab showing the deadlocked red triangle](https://raw.githubusercontent.com/Pritam-mb/signal-zero/main/evidence/site-tabs/01-junction-deadlock.png)
 *Live Junction tab: all three trains hold one tentative booking and wait on the next in a closed cycle (`T1 → T2 → T3 → T1`), with express priority rotation, 90-schedule check (`48 / 90` cyclic), and fixed-step playback.*
 
-![SIGNAL ZERO Junction tab after pressing Yield T3 showing Cleared 3/3](evidence/site-tabs/02-junction-cleared.png)
+![SIGNAL ZERO Junction tab after pressing Yield T3 showing Cleared 3/3](https://raw.githubusercontent.com/Pritam-mb/signal-zero/main/evidence/site-tabs/02-junction-cleared.png)
 *After clicking **Yield T3**: `T2` crosses first (`CROSSED #1`, `Delay: 0 crossing(s)`), then `T1` (`#2`), then `T3` (`#3`). Fixed simulation steps guarantee animation speed can never alter the outcome.*
 
-*Who it's for:* Engineers building tool-calling or reasoning agents who rely on pass/fail evals — and want to see what **Sentry Agent Tracing** uncovers *inside* a frozen failure.
+**What problem this solves:** Pass/fail evals treat every stuck agent the same — they can't tell whether the model retried a blocked action, hit a malformed provider tool call, or burned its entire output budget reasoning before its first tool call. **SIGNAL ZERO** pairs a deterministic simulator with **Sentry Agent Tracing** so every failure mode, priority mistake, token cost, and deterministic recovery is traceable down to the exact span.
+
+*Who it's for:* Engineers building tool-calling or reasoning agents who want to diagnose frozen failures, separate clearance from service quality, and decide with data when to hand control back to deterministic code.
 
 *(Simulator sanity check: enumerating all **90** distinct 6-turn schedules starting empty produces **48** cyclic deadlocks and **42** natural clearances; pausing any one train after releasing its tentative booking clears **48 / 48** cyclic cases. This verifies the simulator only — not AI behavior or real railway probability.)*
 
@@ -39,10 +41,13 @@ If **T2** is the express, pressing **Yield T3** releases **C**, pauses **T3** un
 
 ## Demo
 
-- **Narrated walkthrough video (4m 33s, `1920×1080`, 30 fps):** `evidence/signal-zero-demo.mp4` *(upload to YouTube/Loom and replace `[REPLACE_WITH_DEMO_VIDEO_URL]`)*
-  Follows a live click on **Yield T3** → **`T2 → T1 → T3`**, opens the turn-1 `2,046`-token truncation waterfall, zooms through all 5 authenticated Sentry Cloud screenshots, steps through the `medium` vs `low` pilot, runs the 6-step standalone incident replay, and compares `Tool diff` + `Comparison`.
-- **Standalone offline read-only replay (no login, no API key, no credits):** `frontend/dist/replay.html` *(host `frontend/dist/` on GitHub Pages/Vercel/Netlify and replace `[REPLACE_WITH_PUBLIC_REPLAY_URL]`)*
-  Works completely offline from archived JSON snapshots — with a **6-step guided incident walkthrough** (`Detect → Investigate → Diagnose → Explain → Recover → Verify`), automatic incident classification, token-budget bars, recorded railway playback, and the **9 / 9** historical recovery benchmark across all four archives.
+Watch the full narrated walkthrough (**4m 33s, 1080p**) directly in this post:
+
+{% embed https://www.youtube.com/watch?v=X4EpLD0UAXE %}
+
+The video walks live through **Yield T3 → `T2 → T1 → T3`**, opens the turn-1 `2,046`-token truncation waterfall, zooms into all **5** authenticated Sentry Cloud screenshots, explains the `medium` vs `low` effort comparison, runs the **6-step standalone incident replay**, and compares `Tool diff` and `Comparison` across archived runs.
+
+- **Standalone offline read-only replay (no login, no API key, no credits):** `frontend/dist/replay.html` *(in the repo — includes the 6-step guided walkthrough `Detect → Investigate → Diagnose → Explain → Recover → Verify`, automatic incident classification, token-budget bars, recorded railway playback, and the **9 / 9** historical recovery benchmark across all four archives).*
 
 ---
 
@@ -58,7 +63,7 @@ If **T2** is the express, pressing **Yield T3** releases **C**, pauses **T3** un
 
 ## How I Traced My Agent with Sentry
 
-![SIGNAL ZERO architecture and Sentry trace hierarchy](evidence/architecture.png)
+![SIGNAL ZERO architecture and Sentry trace hierarchy](https://raw.githubusercontent.com/Pritam-mb/signal-zero/main/evidence/architecture.png)
 
 Both the FastAPI backend (`signal-zero-server`, **`sentry-sdk 3.1.0`**) and the React + Vite frontend (`signal-zero-frontend`, **`@sentry/react ^11.28.0`**) report to Sentry Cloud (`traces_sample_rate=1.0` in development, `0.1` in production).
 
@@ -128,7 +133,7 @@ I had built three careful observation payloads (`baseline`, `edges_only`, `cycle
 #### Fix A: Lowering Reasoning Effort (`medium` vs `low`)
 I ran a **6-trial counterbalanced pilot** (`effort-1797967098609092400`, `baseline` mode, identical explicit **`max_tokens = 2048`**, rotating `T1`, `T2`, `T3`). Outgoing request payloads differed *only* in `reasoning_effort`, and Sentry Cloud indexed **both** `gen_ai.request.reasoning.level` and `gen_ai.usage.output_tokens.reasoning` on **12 / 12 `gen_ai.chat` spans**.
 
-![Medium vs low reasoning effort 3-panel comparison chart](evidence/effort-comparison.png)
+![Medium vs low reasoning effort 3-panel comparison chart](https://raw.githubusercontent.com/Pritam-mb/signal-zero/main/evidence/effort-comparison.png)
 
 | Outcome (`n = 3` starts per setting, `max_tokens = 2048`) | `medium` | `low` | Change |
 |---|---:|---:|---|
@@ -160,54 +165,54 @@ When the dispatcher stops on `length` with zero valid actions, `recover_triangle
 
 **1. Turn-1 truncated failure (`e11d8acdb1`)** — https://js-mastery-40c.sentry.io/explore/traces/trace/e11d8acdb12848eaa1c8c217d09c0807/
 *Shows `gen_ai.invoke_agent` + `gen_ai.chat` (`3.25s`, `407 in + 2K out = 2.4K total`) ending with zero tool spans. The exact `2,046` reasoning-token count for this older pilot run comes from its matching local request record.*
-![Sentry Cloud turn-1 truncated failure trace e11d8acdb1](evidence/sentry-cloud/01-sentry-failure-e11d8acdb1.png)
+![Sentry Cloud turn-1 truncated failure trace e11d8acdb1](https://raw.githubusercontent.com/Pritam-mb/signal-zero/main/evidence/sentry-cloud/01-sentry-failure-e11d8acdb1.png)
 
 **2. `medium` reasoning-effort truncation (`58144808d8`)** — https://js-mastery-40c.sentry.io/explore/traces/trace/58144808d82f436c961d7cbedc52e7e9/
 *Shows `Reasoning Level: medium`, `758 in + 2K out = 2.8K total`, `4.01s`, and the `inspect_junction` input JSON before stopping without a yield. Exact `gen_ai.usage.output_tokens.reasoning = 2046` confirmed via Sentry `dataset=spans` query.*
-![Sentry Cloud medium effort trace 58144808d8](evidence/sentry-cloud/02-sentry-medium-58144808d8.png)
+![Sentry Cloud medium effort trace 58144808d8](https://raw.githubusercontent.com/Pritam-mb/signal-zero/main/evidence/sentry-cloud/02-sentry-medium-58144808d8.png)
 
 **3. `low` reasoning-effort clearance (`b7f8d1f24e`)** — https://js-mastery-40c.sentry.io/explore/traces/trace/b7f8d1f24eba461ebc2bae405f07d94f/
 *Shows `Reasoning Level: low`, `758 in + 156 out = 914 total`, `1.75s (26% faster)`, and both `inspect_junction` + `yield_tentative` sibling spans. Exact `gen_ai.usage.output_tokens.reasoning = 128` (turn 2; `27` turn 1) confirmed via Sentry `dataset=spans` query.*
-![Sentry Cloud low effort trace b7f8d1f24e](evidence/sentry-cloud/03-sentry-low-b7f8d1f24e.png)
+![Sentry Cloud low effort trace b7f8d1f24e](https://raw.githubusercontent.com/Pritam-mb/signal-zero/main/evidence/sentry-cloud/03-sentry-low-b7f8d1f24e.png)
 
 **4. Linked 4-span deterministic recovery trace (`7c5734007a`)** — https://js-mastery-40c.sentry.io/explore/traces/trace/7c5734007aa34ca4ac6ff69c7081a30c/
 *Shows all 4 recovery spans (`evaluate`, `validate_state`, `yield`, `verify` — `2.70ms` total). Linkage `signal_zero.source_trace_id = e11d8acdb12848eaa1c8c217d09c0807` confirmed via Sentry `dataset=spans` query.*
-![Sentry Cloud 4-span recovery trace 7c5734007a](evidence/sentry-cloud/04-sentry-recovery-7c5734007a.png)
+![Sentry Cloud 4-span recovery trace 7c5734007a](https://raw.githubusercontent.com/Pritam-mb/signal-zero/main/evidence/sentry-cloud/04-sentry-recovery-7c5734007a.png)
 
 **5. Sentry Agents Conversation view**
 *Shows `Clearing trains to protect T2 express` (`sz-edges_only-deadlock_triangle-pT2-r1-7f05c6`) with `inspect_junction` and `yield_tentative` tool badges. (Cropped to the SIGNAL ZERO row; top KPI charts reflect Sentry's `All Projects / 24H` view.)*
-![Sentry Cloud Agents view showing SIGNAL ZERO conversation](evidence/sentry-cloud/05-sentry-agents-clean.png)
+![Sentry Cloud Agents view showing SIGNAL ZERO conversation](https://raw.githubusercontent.com/Pritam-mb/signal-zero/main/evidence/sentry-cloud/05-sentry-agents-clean.png)
 
 ### B. Interactive Website Tabs & Read-Only Replay
 
 **Trace waterfall tab — Turn-1 `length` truncation (`2,046 / 2,048` = `99.90%` reasoning bar):**
-![SIGNAL ZERO Trace waterfall tab showing turn-1 truncation](evidence/site-tabs/03-trace-waterfall-failure.png)
+![SIGNAL ZERO Trace waterfall tab showing turn-1 truncation](https://raw.githubusercontent.com/Pritam-mb/signal-zero/main/evidence/site-tabs/03-trace-waterfall-failure.png)
 
 **Tool diff tab — Controlled `inspect_junction()` experiment (`Baseline / v1` vs `Cycle-aware / v2`):**
-![SIGNAL ZERO Tool diff tab comparing baseline and cycle-aware JSON](evidence/site-tabs/04-tool-diff.png)
+![SIGNAL ZERO Tool diff tab comparing baseline and cycle-aware JSON](https://raw.githubusercontent.com/Pritam-mb/signal-zero/main/evidence/site-tabs/04-tool-diff.png)
 
 **Comparison tab — Reasoning effort archive (`medium` vs `low`, `4/6` cleared, peak output bars):**
-![SIGNAL ZERO Comparison tab showing reasoning effort runs](evidence/site-tabs/05-comparison-effort.png)
+![SIGNAL ZERO Comparison tab showing reasoning effort runs](https://raw.githubusercontent.com/Pritam-mb/signal-zero/main/evidence/site-tabs/05-comparison-effort.png)
 
 **Comparison tab — Observation pilot archive (all 3 modes, `length`, and `HTTP 400` outcomes):**
-![SIGNAL ZERO Comparison tab showing 9-trial observation pilot](evidence/site-tabs/05b-comparison-pilot.png)
+![SIGNAL ZERO Comparison tab showing 9-trial observation pilot](https://raw.githubusercontent.com/Pritam-mb/signal-zero/main/evidence/site-tabs/05b-comparison-pilot.png)
 
 **Standalone offline replay (`replay.html`) — 6-step guided walkthrough (`6 Verify`):**
-![Standalone offline replay walkthrough at step 6 Verify](evidence/site-tabs/06-replay-walkthrough.png)
+![Standalone offline replay walkthrough at step 6 Verify](https://raw.githubusercontent.com/Pritam-mb/signal-zero/main/evidence/site-tabs/06-replay-walkthrough.png)
 
 **Standalone offline replay (`replay.html`) — Incident classification & `9 / 9` historical recovery benchmark:**
-![Standalone offline replay incident classification and 9/9 recovery benchmark](evidence/site-tabs/07-replay-benchmark.png)
+![Standalone offline replay incident classification and 9/9 recovery benchmark](https://raw.githubusercontent.com/Pritam-mb/signal-zero/main/evidence/site-tabs/07-replay-benchmark.png)
 
 ### C. Additional Evidence Captures
 
 **Working sibling spans (`T2`, `cycle_aware`, `inspect_junction → yield_tentative(T3)` → `T2 → T1 → T3`, `3.013 s`, `$0.000328`):**
-![Working sibling tool spans and crossing timeline](evidence/local-captures/04-executed-yield.png)
+![Working sibling tool spans and crossing timeline](https://raw.githubusercontent.com/Pritam-mb/signal-zero/main/evidence/local-captures/04-executed-yield.png)
 
 **Provider `HTTP 400` malformed tool name (`yield_tentative<|channel|>commentary` — usage marked `Unknown`, never `$0.00`):**
-![HTTP 400 malformed tool name trace mirror](evidence/local-captures/03-http-400.png)
+![HTTP 400 malformed tool name trace mirror](https://raw.githubusercontent.com/Pritam-mb/signal-zero/main/evidence/local-captures/03-http-400.png)
 
 **Output-budget check (`cap=2048` vs `4096`) catching `T2` crossing `#2` on `cycle_aware cap=2048`:**
-![Output budget check comparison table](evidence/budget-comparison.png)
+![Output budget check comparison table](https://raw.githubusercontent.com/Pritam-mb/signal-zero/main/evidence/budget-comparison.png)
 
 ---
 
