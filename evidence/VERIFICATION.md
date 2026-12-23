@@ -35,19 +35,25 @@ For the failure screenshot use pilot trial 3. For a working inspection and yield
 
 ## Deliverables
 
-[Failure and usage](pilot-failure.png), [rule replay](rule-replay.png), [budget comparison](budget-comparison.png). These are local dashboard captures. Live effort trials, private Sentry screenshots, an actual run recording and signed-out demo verification are pending. The old mixed-mode aggregate cannot establish a policy ranking.
+[Failure and usage](pilot-failure.png), [rule replay](rule-replay.png), [budget comparison](budget-comparison.png). These are local dashboard captures. Authenticated Sentry Cloud screenshots and a publicly accessible demo URL or finished video remain open. The old mixed-mode aggregate cannot establish a policy ranking.
 
-Changed backend modules include agent, tracing, simulator, main and plan_experiment. Frontend changes cover archive selection, comparison, request inspection, playback and observation preview. README, UI_OVERVIEW, SUBMISSION and EXPERIMENT_REPORT now identify the pilot evidence. The implementation is in the working tree based on 3882c8d. The saved plans include source hashes.
+Changed backend modules include agent, tracing, simulator, main, export_replay, and plan_experiment. Frontend changes cover archive selection, comparison, request inspection, playback, observation preview, token-budget bar, and standalone read-only replay (`frontend/public/replay.html`). README, UI_OVERVIEW, SUBMISSION, and EXPERIMENT_REPORT are updated and committed at `dbf84f1`.
 
-## December 23 recovery and quota check
+## December 23 historical attempt (superseded below)
 
-Groq model metadata lookup failed before receiving a response (Windows network error 10051). No effort trial started. Medium and low effort metrics are pending. The CLI writes metrics_by_effort after each completed start, including per-run and per-request timing, known estimated cost, and usage coverage.
+An earlier run failed to reach Groq (Windows network error 10051) and Sentry Cloud (Windows error 10013). Its local-only recovery record ([recovery-67d761f77c274616944349fcfb5329d4.json](recovery-67d761f77c274616944349fcfb5329d4.json), trace `545f142b187248879fee7f5656019062`, `29.10 ms` end-to-end with SDK setup / `12.57 ms` root span) was subsequently confirmed **absent** from Sentry Cloud (`data: []`) and is **superseded** by the live-verified results below.
 
-The T1 pilot failure was replayed once with the configured Sentry SDK and an independent root trace. [Local SDK record](recovery-67d761f77c274616944349fcfb5329d4.json). Evaluation, validation, yield and verification have separate span IDs. State version advanced from 1 to 6. T2 yielded and T1 crossed first. The original model score remains failed. End-to-end replay elapsed time was 29.10 ms, including SDK setup around the root span. The local root span measured 12.57 ms.
+## December 23 live verification (commit `dbf84f1`, current truth)
 
-The SDK attempted delivery and returned from flush. Remote ingestion is unverified. The Sentry host was unreachable from the execution environment (Windows error 10013), and no Sentry read token was configured. Look up [the separate recovery trace](https://js-mastery-40c.sentry.io/explore/traces/trace/545f142b187248879fee7f5656019062/) after ingestion. Its source_trace_id points to [the pilot failure](https://js-mastery-40c.sentry.io/explore/traces/trace/e11d8acdb12848eaa1c8c217d09c0807/).
+- **Live reasoning-effort pilot (`effort-1797967098609092400`, baseline, fixed `max_tokens=2048`):** Complete (6/6 traces verified in Sentry Cloud).
+  - `medium`: **1/3 cleared**, **1/3 express-first**, `2` length truncations (`2,046` reasoning tokens each), `5,331` total reasoning tokens, `$0.001889` / clear.
+  - `low`: **3/3 cleared**, **2/3 express-first** (`T2` crossed #2 once), `0` length truncations, `600` total reasoning tokens, `$0.000161` / clear.
+  - `gen_ai.request.reasoning.level` and `gen_ai.usage.output_tokens.reasoning` match local usage on all **12/12** `gen_ai.chat` spans in Sentry Cloud ([sentry_cloud_effort_verification.json](sentry_cloud_effort_verification.json)). The optional `cycle_aware` effort extension remains open.
+- **Live historical recovery traces (`historical_recovery_4cases.json`):** All **4/4** eligible pilot truncations (`r3`, `r6`, `r7`, `r9`) replayed with `0` extra model calls, `model_success=False` preserved, `express_rank=1`, and **4/4** traces with all 4 spans (`evaluate`, `validate_state`, `yield`, `verify`) plus `signal_zero.source_trace_id` confirmed live in Sentry Cloud ([sentry_cloud_recovery_and_effort_verification.json](sentry_cloud_recovery_and_effort_verification.json)).
+- **Offline historical recovery benchmark (`frontend/public/replay.html`):** **9/9** archived truncations recovered locally with express first and `0` additional model calls (`Batch 2`: 3/3, `Observation pilot`: 4/4, `Effort pilot`: 2/2, `Budget check`: 0/0).
+- **Regression & browser checks:** **26/26** backend tests passed in `backend/.venv`, production frontend built with zero TypeScript errors (`tsc -b && node replay/build.mjs && vite build`), and standalone replay (`frontend/public/replay.html`) verified offline in Chromium (all 6 walkthrough steps, play/pause, all 4 archives, zero page errors, local requests only).
 
-Five production dashboard captures are available as **local evidence**. The recovery view renders the saved SDK replay, and the dispatcher views render the archived real pilot runs. Private Sentry UI captures remain outstanding.
+Five production dashboard captures are available as **local evidence**. Authenticated Sentry UI captures remain outstanding.
 
 1. [Failed dispatcher waterfall](local-captures/01-failed-waterfall.png)
 2. [Local request usage](local-captures/02-local-usage.png)
@@ -55,4 +61,6 @@ Five production dashboard captures are available as **local evidence**. The reco
 4. [Executed yield](local-captures/04-executed-yield.png)
 5. [Incident summary and four recovery spans](local-captures/05-linked-rule-replay.png)
 
-The project virtual environment passed 23 offline tests, including trace linkage and parentage. TypeScript and the production build passed.
+## Still open before submission
+1. **Authenticated Sentry Cloud screenshots** (4 target URLs listed in [SUBMISSION.md](../SUBMISSION.md)).
+2. **Publicly accessible demo URL or finished video** (host `frontend/dist/` so `/replay.html` is reachable signed out, and/or record the 90s demo video using the script in [SUBMISSION.md](../SUBMISSION.md)).
